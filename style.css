@@ -2766,6 +2766,225 @@ body.is-corrupted .chat-drawer {
   background: rgba(0, 113, 227, 0.035);
 }
 
+/* ---------- 终端接收用户协议弹窗 & 拒绝心理恐怖鲜红覆盖 ---------- */
+.eula-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1420;
+  background: rgba(6, 7, 9, 0.8);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.eula-backdrop[hidden] {
+  display: none !important;
+}
+
+.eula-red-veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(127, 29, 29, 0.08) 28%,
+    rgba(127, 29, 29, 0.56) 100%
+  );
+  transition: opacity 0.45s ease;
+}
+
+.eula-red-veil.active {
+  opacity: 1;
+}
+
+.eula-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 580px;
+  max-height: min(82vh, 660px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: #141618;
+  color: #e2e4e6;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.eula-card.refusal-shock {
+  animation: eulaShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  border-color: rgba(220, 38, 38, 0.65);
+  box-shadow:
+    0 0 0 1px rgba(220, 38, 38, 0.45),
+    0 24px 80px rgba(153, 27, 27, 0.48);
+}
+
+.eula-card.refusal-persisted {
+  border-color: rgba(185, 28, 28, 0.55);
+  box-shadow: 0 28px 86px rgba(127, 29, 29, 0.36);
+}
+
+@keyframes eulaShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 2px) skewX(-0.8deg); }
+  30% { transform: translate(8px, -2px) skewX(0.8deg); }
+  45% { transform: translate(-6px, -1px); }
+  60% { transform: translate(5px, 2px); }
+  75% { transform: translate(-3px, 0); }
+}
+
+.eula-header {
+  padding: 24px 28px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.eula-doc-id {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #7f858b;
+}
+
+.eula-header h3 {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: #f0f2f4;
+}
+
+.eula-warning-banner {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(185, 28, 28, 0.18);
+  border: 1px solid rgba(220, 38, 38, 0.42);
+  color: #fca5a5;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.eula-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 28px;
+  font-size: 0.88rem;
+  line-height: 1.78;
+  color: #b7bcc2;
+}
+
+.eula-scroll p {
+  margin: 0 0 16px;
+}
+
+.eula-scroll strong {
+  color: #e4e6e8;
+}
+
+.eula-end-mark {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: #6b7177;
+  padding-top: 8px;
+}
+
+.eula-footer {
+  padding: 16px 28px 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #101214;
+}
+
+.eula-scroll-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #8b9197;
+  letter-spacing: 0.04em;
+}
+
+.eula-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.eula-actions[hidden] {
+  display: none !important;
+}
+
+.btn-eula-decline {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #aeb4ba;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.btn-eula-decline:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* 鲜红色覆盖层：点不同意后如血墨般盖掉按钮原文字 */
+.decline-blood {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  background: linear-gradient(135deg, #991b1b 0%, #dc2626 52%, #7f1d1d 100%);
+  color: #fff5f5;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-eula-decline.blood-covered {
+  border-color: #dc2626;
+  box-shadow: 0 0 22px rgba(220, 38, 38, 0.45);
+}
+
+.btn-eula-decline.blood-covered .decline-blood {
+  clip-path: inset(0 0 0 0);
+}
+
+.btn-eula-accept {
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: none;
+  background: #e5e5e7;
+  color: #111214;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-eula-accept:hover {
+  background: #ffffff;
+}
+
+.btn-eula-accept.pulse-urge {
+  background: #ffffff;
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.35);
+}
+
 /* ---------- 响应式适配 ---------- */
 @media (max-width: 768px) {
   .nav-links {

@@ -56,6 +56,8 @@
     faqCorrupted: false,
     faqOpenedSet: new Set(),
     faqDwellSec: 0,
+    eulaUnlocked: false,
+    eulaRefusalCount: 0,
   };
 
   // DOM 引用
@@ -116,6 +118,19 @@
   const chatStatus = document.getElementById("chat-status");
   const censoredReview = document.getElementById("censored-review");
   const censorStamp = document.getElementById("censor-stamp");
+
+  // 终端接收用户协议 DOM
+  const eulaBackdrop = document.getElementById("eula-backdrop");
+  const eulaRedVeil = document.getElementById("eula-red-veil");
+  const eulaCard = document.getElementById("eula-card");
+  const eulaTitle = document.getElementById("eula-title");
+  const eulaWarningBanner = document.getElementById("eula-warning-banner");
+  const eulaScroll = document.getElementById("eula-scroll");
+  const eulaScrollHint = document.getElementById("eula-scroll-hint");
+  const eulaActions = document.getElementById("eula-actions");
+  const eulaDeclineBtn = document.getElementById("eula-decline-btn");
+  const declineBlood = document.getElementById("decline-blood");
+  const eulaAcceptBtn = document.getElementById("eula-accept-btn");
 
   // 30 秒同步演出 DOM
   const syncStage = document.getElementById("sync-stage");
@@ -991,7 +1006,101 @@
     }, 30000);
   }
 
-  finalOrderBtn.addEventListener("click", startSyncSequence);
+  /* -------------------- 7.5 终端接收用户协议：滑到底部解锁 + 拒绝心理恐怖演出 -------------------- */
+  function openEulaModal() {
+    if (!eulaBackdrop || state.syncStarted) return;
+    closeModal();
+    toggleChatDrawer(false);
+    eulaBackdrop.hidden = false;
+    body.classList.add("sync-locked");
+    if (eulaScroll) eulaScroll.scrollTop = 0;
+  }
+
+  function closeEulaModal() {
+    if (eulaBackdrop) eulaBackdrop.hidden = true;
+    if (!state.syncStarted) body.classList.remove("sync-locked");
+  }
+
+  function checkEulaBottom() {
+    if (!eulaScroll || state.eulaUnlocked) return;
+    const atBottom =
+      eulaScroll.scrollTop + eulaScroll.clientHeight >= eulaScroll.scrollHeight - 16;
+    if (atBottom) {
+      state.eulaUnlocked = true;
+      if (eulaScrollHint) eulaScrollHint.hidden = true;
+      if (eulaActions) eulaActions.hidden = false;
+    }
+  }
+
+  if (eulaScroll) {
+    eulaScroll.addEventListener("scroll", checkEulaBottom, { passive: true });
+  }
+
+  const REFUSAL_STAGES = [
+    {
+      btnText: "你无法拒绝",
+      banner: "拒绝请求已被系统驳回。AURA 4 已在你房间内完成绑定，你没有拒绝权限。",
+      title: "拒绝无效 · 请重新确认",
+    },
+    {
+      btnText: "点右边那个",
+      banner: `终端 ${state.clientEnv} 已被锁定。不要浪费时间了，点右边的「同意并接收」。`,
+      title: "你还在犹豫什么？",
+    },
+    {
+      btnText: "我就在你身后",
+      banner: "不要回头。现在按下「同意并接收」，今晚一切都会很安静。",
+      title: "请立刻同意协议",
+    },
+    {
+      btnText: "同 意",
+      banner: "你只能同意。",
+      title: "你只能同意",
+    },
+  ];
+
+  if (eulaDeclineBtn) {
+    eulaDeclineBtn.addEventListener("click", () => {
+      const idx = Math.min(state.eulaRefusalCount, REFUSAL_STAGES.length - 1);
+      const stage = REFUSAL_STAGES[idx];
+      state.eulaRefusalCount += 1;
+
+      // 强烈心理恐怖压迫演出：低频重击声 + 弹窗剧烈震颤 + 全屏边缘暗红渗入 + 鲜红覆写“不同意”按钮
+      if (window.auraSoundscape) {
+        window.auraSoundscape.playRefusalPulse();
+      }
+      document.title = "你不能拒绝。";
+
+      if (eulaRedVeil) eulaRedVeil.classList.add("active");
+      if (eulaCard) {
+        eulaCard.classList.remove("refusal-shock");
+        void eulaCard.offsetWidth; // 强制重排以重复触发震颤动画
+        eulaCard.classList.add("refusal-shock", "refusal-persisted");
+      }
+      if (eulaTitle) eulaTitle.textContent = stage.title;
+      if (eulaWarningBanner) {
+        eulaWarningBanner.hidden = false;
+        eulaWarningBanner.textContent = stage.banner;
+      }
+
+      // 鲜红覆盖层先回退再猛地盖上新文字，制造强烈视觉冲击
+      eulaDeclineBtn.classList.remove("blood-covered");
+      void eulaDeclineBtn.offsetWidth;
+      if (declineBlood) declineBlood.textContent = stage.btnText;
+      eulaDeclineBtn.classList.add("blood-covered");
+
+      if (eulaAcceptBtn) eulaAcceptBtn.classList.add("pulse-urge");
+    });
+  }
+
+  if (eulaAcceptBtn) {
+    eulaAcceptBtn.addEventListener("click", () => {
+      closeEulaModal();
+      startSyncSequence();
+    });
+  }
+
+  finalOrderBtn.addEventListener("click", openEulaModal);
 
   gnAudioToggle.addEventListener("click", () => {
     if (!window.auraSoundscape) return;

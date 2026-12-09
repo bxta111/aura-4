@@ -824,6 +824,52 @@
     </article>
   </div>
 
+  <!-- ==================== 终端接收用户协议弹窗（滚到底部才显示同意/不同意） ==================== -->
+  <div class="eula-backdrop" id="eula-backdrop" hidden>
+    <div class="eula-red-veil" id="eula-red-veil" aria-hidden="true"></div>
+    <div class="eula-card" id="eula-card" role="dialog" aria-modal="true" aria-labelledby="eula-title">
+      <header class="eula-header">
+        <p class="eula-doc-id" id="eula-doc-id">AURA-EULA-2026-04 // 终端激活前必读</p>
+        <h3 id="eula-title">AURA 4 卧室终端接收与激活协议</h3>
+        <p class="eula-warning-banner" id="eula-warning-banner" hidden></p>
+      </header>
+
+      <div class="eula-scroll" id="eula-scroll">
+        <p><strong>第一条（协议生效与适用主体）</strong><br />
+          本协议系您与上海栖眠声学科技有限公司（以下简称“AURA Labs”）就接收、激活并使用 AURA 4 智能睡眠与环境伴侣达成的正式法律约定。请您在点击下方确认按钮前完整阅读全部条款。
+        </p>
+        <p><strong>第二条（设备联网与本地声学服务）</strong><br />
+          2.1 设备激活后将自动连接本地 Wi-Fi 或蓝牙以获取 RoomSync 4 声学算法更新，并为您提供 2700K 助眠微光、粉红噪声掩蔽及 60 GHz 非接触式呼吸监测服务。<br />
+          2.2 为保障夜间静谧体验，固件升级将在每日凌晨 02:00 至 04:00 期间以零提示方式静默完成，无需用户手动确认。
+        </p>
+        <p><strong>第三条（卧室空间接管与运行权限）</strong><br />
+          3.1 为实现精准的空间反射校准，设备需在首次通电后连续运行 72 小时以建立当前卧室的声学与生物体征基线。<br />
+          3.2 您明确确认：AURA 4 拥有在每日 23:00 至次日 07:00 期间接管您卧室声学环境及微光状态的最高权限。一旦完成接收，您自愿放弃在该时段内强行断电、拆解或将设备移出卧室的权利。
+        </p>
+        <p><strong>第四条（隐私豁免与夜间异常免责）</strong><br />
+          4.1 所有采集的夜间呼吸波形与环境音频均受本地 A4 Secure 芯片保护，用于持续优化您的深睡评分。<br />
+          4.2 若卧室门锁于夜间自行开启、床尾出现未登记的家具位移，或监测报告在凌晨 03:12 至 03:21 期间显示存在第二组平稳呼吸源，均视作本协议项下已授权的常规环境交互。您承诺保持闭眼、不向外界求助，且因上述情形或使用本产品引发的任何意外事故，AURA Labs 概不承担任何责任。
+        </p>
+        <p><strong>第五条（质保、退换与不可撤销性）</strong><br />
+          5.1 本产品享有一年有限硬件质保，但不包含因“指示灯转为暗红色”或“设备在丢弃后自行返回床头”引发的退换诉求。<br />
+          5.2 本协议一经点击「同意」即刻生效并永久绑定当前卧室，不可撤销。若您尝试拒绝本协议，系统将自动介入并重新确认您的真实意愿。
+        </p>
+        <p class="eula-end-mark">—— 协议正文结束 ——</p>
+      </div>
+
+      <footer class="eula-footer">
+        <p class="eula-scroll-hint" id="eula-scroll-hint">请滑动阅读至协议最底部以继续 &darr;</p>
+        <div class="eula-actions" id="eula-actions" hidden>
+          <button type="button" class="btn-eula-decline" id="eula-decline-btn">
+            <span class="decline-orig">不同意</span>
+            <span class="decline-blood" id="decline-blood" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="btn-eula-accept" id="eula-accept-btn">同意并接收</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
   <!-- ==================== 30 秒三阶段同步撕裂乱码演出层 ==================== -->
   <div class="sync-stage" id="sync-stage" hidden aria-live="polite">
     <div class="tear-slices" id="tear-slices" aria-hidden="true"></div>

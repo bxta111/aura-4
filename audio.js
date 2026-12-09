@@ -184,6 +184,48 @@ class AuraSoundscape {
   }
 
   /**
+   * 拒绝协议时的强烈低频压迫脉冲（沉重低音 + 短促信号失真，无刺耳高频突脸）
+   */
+  playRefusalPulse() {
+    this.ensureReady();
+    const now = this.ctx.currentTime;
+
+    // 低沉重击（模拟心跳/房间重门闭合感）
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(78, now);
+    osc.frequency.exponentialRampToValueAtTime(34, now + 0.85);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.28, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.2);
+
+    // 紧随其后的微弱失真低频嗡鸣
+    const buzz = this.ctx.createOscillator();
+    const buzzFilter = this.ctx.createBiquadFilter();
+    const buzzGain = this.ctx.createGain();
+    buzz.type = "sawtooth";
+    buzz.frequency.setValueAtTime(52, now);
+    buzzFilter.type = "lowpass";
+    buzzFilter.frequency.value = 180;
+    buzzGain.gain.setValueAtTime(0.0001, now);
+    buzzGain.gain.linearRampToValueAtTime(0.09, now + 0.12);
+    buzzGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+    buzz.connect(buzzFilter);
+    buzzFilter.connect(buzzGain);
+    buzzGain.connect(this.ctx.destination);
+    buzz.start(now);
+    buzz.stop(now + 1.45);
+  }
+
+  /**
    * 30 秒同步故障演出声场（克制低频电流 + 轻微磁带抖动，无突脸刺耳声）
    */
   startGlitchSequence() {
