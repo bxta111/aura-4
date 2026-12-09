@@ -53,6 +53,9 @@
     revisitedChart: false,
     hasReadRules: Boolean(memory.hasReadRules),
     aiAskCount: 0,
+    faqCorrupted: false,
+    faqOpenedSet: new Set(),
+    faqDwellSec: 0,
   };
 
   // DOM 引用
@@ -263,17 +266,86 @@
     return `你浏览得很仔细。别急着关掉标签页，先确认一下你身后的房门关好了没有。`;
   }
 
+  /* -------------------- 1.5 FAQ 正常版 -> 非正常版动态替换机制 -------------------- */
+  const faqListEl = document.getElementById("faq-list");
+  const faqSectionEl = document.getElementById("faq");
+  const ABNORMAL_FAQS = [
+    {
+      topic: "暗红指示灯",
+      q: "如果我半夜醒来发现指示灯是暗红色的，该怎么办？",
+      a: "请立刻闭上眼睛，保持呼吸平稳，假装自己仍在熟睡。不要试图起身，也不要去拔电源线。大约 7 分钟后，指示灯会重新恢复柔和的暖白色。",
+    },
+    {
+      topic: "退货",
+      q: "我可以申请七天无理由退货吗？",
+      a: "可以。但根据我们的物流追踪记录，你的 AURA 4 并不愿意离开你的房间。它很喜欢你卧室的朝向。",
+    },
+    {
+      topic: "关闭设备",
+      q: "如何彻底关闭 AURA 4？",
+      a: "你无法关闭它。你只能习惯它。",
+    },
+    {
+      topic: "页面异常",
+      q: "为什么我刚才往上翻的时候，页面好像跟第一次看的不一样？",
+      a: "你没有看错。你停留得太久了，有些东西在你看不见的时候已经变了。",
+    },
+  ];
+
+  function corruptFaqSection() {
+    if (state.faqCorrupted || !faqListEl) return;
+    state.faqCorrupted = true;
+    faqListEl.classList.add("faq-switching");
+
+    setTimeout(() => {
+      const items = faqListEl.querySelectorAll(".faq-item");
+      items.forEach((item, idx) => {
+        const data = ABNORMAL_FAQS[idx];
+        if (!data) return;
+        item.dataset.faqTopic = data.topic;
+        const sum = item.querySelector("summary");
+        const p = item.querySelector("p");
+        if (sum) sum.textContent = data.q;
+        if (p) p.textContent = data.a;
+      });
+      faqListEl.classList.remove("faq-switching");
+    }, 220);
+  }
+
   document.querySelectorAll(".faq-item").forEach((item) => {
     item.addEventListener("toggle", () => {
-      if (item.open && item.dataset.faqTopic) {
-        state.openedFaqs.push(item.dataset.faqTopic);
-        updateLiveTelemetry();
+      if (item.open) {
+        if (item.dataset.faqIndex !== undefined) {
+          state.faqOpenedSet.add(item.dataset.faqIndex);
+          // 点开 3 个及以上回答，立即替换为非正常版
+          if (state.faqOpenedSet.size >= 3) {
+            corruptFaqSection();
+          }
+        }
+        if (item.dataset.faqTopic) {
+          state.openedFaqs.push(item.dataset.faqTopic);
+          updateLiveTelemetry();
+        }
       }
     });
   });
 
+  function checkFaqDwell() {
+    if (state.faqCorrupted || state.syncStarted || state.inGoodnight || !faqSectionEl) return;
+    const rect = faqSectionEl.getBoundingClientRect();
+    const inView = rect.top < window.innerHeight * 0.75 && rect.bottom > window.innerHeight * 0.2;
+    if (inView) {
+      state.faqDwellSec += 1;
+      // 在 FAQ 区域停留超过 5 秒，立即替换为非正常版
+      if (state.faqDwellSec > 5) {
+        corruptFaqSection();
+      }
+    }
+  }
+
   function updateLiveTelemetry() {
     sampleActiveSection();
+    checkFaqDwell();
     const sec = getDwellSeconds();
     if (liveClock) liveClock.textContent = getFormattedTime(true);
     if (surveillanceDwell) surveillanceDwell.textContent = `当前连接会话持续：${sec} 秒`;
@@ -308,11 +380,6 @@
 
     if (navOrderBtn) navOrderBtn.textContent = "你已经拥有一台";
     if (heroOrderBtn) heroOrderBtn.textContent = "确认设备就在房间里";
-
-    if (corruptionHint) {
-      corruptionHint.textContent =
-        "[系统同步完成：你可以滑回页面顶部看一眼，或直接点击“确认接收 AURA 4”进入终极同步]";
-    }
   }
 
   function updateDocumentTitle(ratio) {

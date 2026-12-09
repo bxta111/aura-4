@@ -529,10 +529,10 @@
                 <span class="stars">★★★★☆</span>
               </div>
               <p class="review-text">
-                降噪和白噪音确实没得说，但我有个小问题：刚才看<a href="#telemetry" class="subtle-backlink">上面「呼吸监测」那张示例图</a>的时候，03:12 那段明明只有一条蓝线吧？怎么我往下翻完再回头看一眼，下面好像凭空多了一条红线？是我看花眼了吗？而且我自己整租的房子，App 凌晨三点也总显示 2 个呼吸源。
+                降噪和白噪音确实没得说，但我有个小问题：我自己整租的房子，为什么 App 里的夜间报告每天凌晨三点多都显示卧室里有 2 个呼吸源？是不是毫米波雷达太灵敏把隔壁也算进去了？
               </p>
               <div class="official-reply">
-                <strong>AURA 官方客服回复：</strong>您好，示例图自发布以来从未修改过，AURA 4 毫米波感知范围严格限制在承重墙以内，误报率低于 0.001%。请放心使用，夜间无需刻意起身或回头确认。
+                <strong>AURA 官方客服回复：</strong>您好，AURA 4 毫米波感知范围严格限制在当前房间的承重墙以内，误报率低于 0.001%。请放心使用，夜间无需刻意起身或回头确认。
               </div>
               <div class="review-actions">
                 <button type="button" class="helpful-btn" data-count="129">有用 (129)</button>
@@ -629,32 +629,32 @@
             <h2 class="section-title">或许你正想问这些。</h2>
           </div>
 
-          <div class="faq-list reveal">
-            <details class="faq-item" data-faq-topic="暗红指示灯">
-              <summary>如果我半夜醒来发现指示灯是暗红色的，该怎么办？</summary>
+          <div class="faq-list reveal" id="faq-list">
+            <details class="faq-item" data-faq-index="0" data-faq-topic="非接触监测">
+              <summary>AURA 4 需要佩戴任何手环或贴片吗？</summary>
               <p>
-                请立刻闭上眼睛，保持呼吸平稳，假装自己仍在熟睡。不要试图起身，也不要去拔电源线。大约 7 分钟后，指示灯会重新恢复柔和的暖白色。
+                不需要。AURA 4 采用 60 GHz 非接触式毫米波雷达，只需静置在床头柜距床沿 0.4 至 2.5 米范围内，即可穿透常规被褥连续监测整夜呼吸节律与睡眠周期。
               </p>
             </details>
 
-            <details class="faq-item" data-faq-topic="退货">
-              <summary>我可以申请七天无理由退货吗？</summary>
+            <details class="faq-item" data-faq-index="1" data-faq-topic="退换货与试睡">
+              <summary>支持七天无理由退换货或居家试睡吗？</summary>
               <p>
-                可以。但根据我们的物流追踪记录，你的 AURA 4 并不愿意离开你的房间。它很喜欢你卧室的朝向。
+                支持。通过 AURA Labs 官方直售渠道购买的用户均享有 30 天居家试睡服务及一年有限硬件保修，顺丰包邮往返，让您无顾虑体验。
               </p>
             </details>
 
-            <details class="faq-item" data-faq-topic="关闭设备">
-              <summary>如何彻底关闭 AURA 4？</summary>
+            <details class="faq-item" data-faq-index="2" data-faq-topic="离线运行">
+              <summary>如果卧室里没有 Wi-Fi，AURA 4 还能正常工作吗？</summary>
               <p>
-                你无法关闭它。你只能习惯它。
+                可以。所有毫米波传感、声学掩蔽与 2700K 助眠微光均在设备本地 A4 Secure 芯片内独立运行，即使断网也能保持完整功能，待重新联网后再自动同步报告。
               </p>
             </details>
 
-            <details class="faq-item" data-faq-topic="页面篡改">
-              <summary>为什么我刚才往上翻的时候，呼吸监测图和首屏文字好像变了？</summary>
+            <details class="faq-item" data-faq-index="3" data-faq-topic="夜间干扰">
+              <summary>夜间微光和白噪音会不会影响同床伴侣的休息？</summary>
               <p>
-                你没有看错。你往下翻得太深了，它已经注意到你了。不信的话，你可以现在滑回<a href="#telemetry" class="subtle-backlink">呼吸监测图</a>或页面最顶部再看一眼。
+                不会。AURA 4 采用 2700K 低照度无频闪漫反射光源与定向粉红噪声算法，在保证助眠体验的同时最大程度降低对周围环境的干扰。
               </p>
             </details>
           </div>
@@ -668,9 +668,8 @@
             </p>
             <div class="final-actions">
               <button type="button" class="btn-final" id="final-order-btn">确认接收 AURA 4</button>
-              <a href="#top" class="btn-back-top" id="back-to-top-btn">回到顶部再看一眼 &uarr;</a>
+              <a href="#top" class="btn-back-top" id="back-to-top-btn">返回顶部 &uarr;</a>
             </div>
-            <p class="corruption-hint" id="corruption-hint" aria-live="polite"></p>
           </div>
         </div>
       </section>

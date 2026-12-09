@@ -1070,6 +1070,12 @@ body.dark-zone .glitch-word.is-glitched {
   flex-direction: column;
   gap: 12px;
   margin-bottom: 84px;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.faq-list.faq-switching {
+  opacity: 0.45;
+  filter: blur(1.2px);
 }
 
 .faq-item {
