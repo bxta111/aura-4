@@ -1,0 +1,879 @@
+/**
+ * AURA 4 — 写实渐进异变、跨次访问记忆、复制篡改、行为点破、30秒同步演出与晚安模式
+ */
+(function () {
+  const MEMORY_KEY = "aura4_memory_v1";
+
+  function loadMemory() {
+    try {
+      const raw = localStorage.getItem(MEMORY_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { visitCount: 0, lastLeaveTs: 0, hasSynced: false };
+  }
+
+  function saveMemory(mem) {
+    try {
+      localStorage.setItem(MEMORY_KEY, JSON.stringify(mem));
+    } catch (_) {}
+  }
+
+  function detectClientEnv() {
+    const ua = navigator.userAgent || "";
+    let os = "未知终端";
+    if (/Windows/i.test(ua)) os = "Windows";
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+    else if (/iPhone|iPad/i.test(ua)) os = "iOS";
+    else if (/Android/i.test(ua)) os = "Android";
+    else if (/Linux/i.test(ua)) os = "Linux";
+    const res = `${window.screen.width}×${window.screen.height}`;
+    return `${os} · ${res}`;
+  }
+
+  const memory = loadMemory();
+  const prevVisitCount = memory.visitCount || 0;
+  const prevLeaveTs = memory.lastLeaveTs || 0;
+  memory.visitCount = prevVisitCount + 1;
+  saveMemory(memory);
+
+  const state = {
+    startTime: Date.now(),
+    maxScrollRatio: 0,
+    isCorrupted: false,
+    chatInitialized: false,
+    syncStarted: false,
+    inGoodnight: false,
+    exitAttempts: 0,
+    gnAudioOn: true,
+    clientEnv: detectClientEnv(),
+    sectionDwell: {}, // { sectionName: seconds }
+    openedFaqs: [],
+    copyCount: 0,
+    chartAnomalyRevealed: false,
+    revisitedChart: false,
+    hasReadRules: false,
+    aiAskCount: 0,
+  };
+
+  // DOM 引用
+  const root = document.documentElement;
+  const body = document.body;
+  const pageShell = document.getElementById("page-shell");
+  const brandDot = document.getElementById("brand-dot");
+  const audioToggle = document.getElementById("audio-toggle");
+  const audioLabel = document.getElementById("audio-label");
+  const navOrderBtn = document.getElementById("nav-order-btn");
+  const heroOrderBtn = document.getElementById("hero-order-btn");
+  const finalOrderBtn = document.getElementById("final-order-btn");
+  const consultantBtn = document.getElementById("consultant-btn");
+  const resetMemoryBtn = document.getElementById("reset-memory-btn");
+  const telemetryCard = document.getElementById("telemetry");
+  const chartAnomalyLegend = document.getElementById("chart-anomaly-legend");
+  const openRulesLink = document.getElementById("open-rules-link");
+  const rulesBackdrop = document.getElementById("rules-backdrop");
+  const rulesClose = document.getElementById("rules-close");
+  const rulesConfirmBtn = document.getElementById("rules-confirm-btn");
+
+  const heroEyebrow = document.getElementById("hero-eyebrow");
+  const heroTitle = document.getElementById("hero-title");
+  const heroSubtitle = document.getElementById("hero-subtitle");
+  const metricVal1 = document.getElementById("metric-val-1");
+  const metricLbl1 = document.getElementById("metric-lbl-1");
+  const metricVal2 = document.getElementById("metric-val-2");
+  const metricLbl2 = document.getElementById("metric-lbl-2");
+  const metricVal3 = document.getElementById("metric-val-3");
+  const metricLbl3 = document.getElementById("metric-lbl-3");
+  const corruptionHint = document.getElementById("corruption-hint");
+
+  const liveClock = document.getElementById("live-clock");
+  const surveillanceEnv = document.getElementById("surveillance-env");
+  const surveillanceDwell = document.getElementById("surveillance-dwell");
+  const reviewDeviceTag = document.getElementById("review-device-tag");
+  const reviewDwellSec = document.getElementById("review-dwell-sec");
+  const reviewLiveTime = document.getElementById("review-live-time");
+  const reviewBehaviorNote = document.getElementById("review-behavior-note");
+
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  const modalClose = document.getElementById("modal-close");
+  const viewOrder = document.getElementById("view-order");
+  const viewChat = document.getElementById("view-chat");
+  const orderForm = document.getElementById("order-form");
+  const orderResult = document.getElementById("order-result");
+  const chatLog = document.getElementById("chat-log");
+  const chatChoices = document.getElementById("chat-choices");
+  const chatInputForm = document.getElementById("chat-input-form");
+  const chatInput = document.getElementById("chat-input");
+  const chatAvatar = document.getElementById("chat-avatar");
+  const chatStatus = document.getElementById("chat-status");
+  const censoredReview = document.getElementById("censored-review");
+  const censorStamp = document.getElementById("censor-stamp");
+
+  // 30 秒同步演出 DOM
+  const syncStage = document.getElementById("sync-stage");
+  const tearSlices = document.getElementById("tear-slices");
+  const syncBanner = document.getElementById("sync-banner");
+  const syncStatusText = document.getElementById("sync-status-text");
+  const syncPercent = document.getElementById("sync-percent");
+  const syncBarFill = document.getElementById("sync-bar-fill");
+  const syncSubhint = document.getElementById("sync-subhint");
+  const syncTerminal = document.getElementById("sync-terminal");
+  const terminalClock = document.getElementById("terminal-clock");
+  const terminalLog = document.getElementById("terminal-log");
+  const syncCalmMessage = document.getElementById("sync-calm-message");
+  const whiteoutVeil = document.getElementById("whiteout-veil");
+
+  // 晚安模式新界面 DOM
+  const goodnightView = document.getElementById("goodnight-view");
+  const gnLiveTime = document.getElementById("gn-live-time");
+  const gnDwell = document.getElementById("gn-dwell");
+  const breathCue = document.getElementById("breath-cue");
+  const gnWhisper = document.getElementById("gn-whisper");
+  const gnLogList = document.getElementById("gn-log-list");
+  const gnAudioToggle = document.getElementById("gn-audio-toggle");
+  const gnExitBtn = document.getElementById("gn-exit-btn");
+
+  /* -------------------- 工具函数 -------------------- */
+  function pad(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function getFormattedTime(includeDate = false) {
+    const now = new Date();
+    const hms = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    if (!includeDate) return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${hms}`;
+  }
+
+  function getHMS() {
+    const now = new Date();
+    return `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  }
+
+  function getDwellSeconds() {
+    return Math.floor((Date.now() - state.startTime) / 1000);
+  }
+
+  function formatElapsedSince(ts) {
+    const diffSec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return `${diffSec} 秒`;
+    const mins = Math.floor(diffSec / 60);
+    if (mins < 60) return `${mins} 分钟`;
+    const hrs = Math.floor(mins / 60);
+    return `${hrs} 小时`;
+  }
+
+  /* -------------------- 0. 跨次访问记忆（关掉重开它会认出你） -------------------- */
+  if (prevVisitCount >= 1) {
+    brandDot.classList.add("red-alert");
+    const awayText = prevLeaveTs ? `距离你上次离开已经过了 ${formatElapsedSince(prevLeaveTs)}` : `这是你第 ${memory.visitCount} 次打开这里`;
+    if (heroEyebrow) {
+      heroEyebrow.textContent = memory.hasSynced
+        ? `欢迎回来 · ${awayText} · 你的卧室仍在静默运行`
+        : `欢迎回来 · ${awayText}`;
+    }
+    document.title = "AURA 4 — 你又回来了";
+  }
+
+  function recordLeaveTime() {
+    memory.lastLeaveTs = Date.now();
+    saveMemory(memory);
+  }
+  window.addEventListener("pagehide", recordLeaveTime);
+  window.addEventListener("beforeunload", recordLeaveTime);
+
+  if (resetMemoryBtn) {
+    resetMemoryBtn.addEventListener("click", () => {
+      try { localStorage.removeItem(MEMORY_KEY); } catch (_) {}
+      window.location.reload();
+    });
+  }
+
+  /* -------------------- 0.5 复制文字篡改彩蛋 -------------------- */
+  const COPY_HIJACK_MESSAGES = [
+    "不要把这里看到的东西发给别人。它正在看你的剪贴板。",
+    "我试过把网页关掉，但今晚床头那盏红灯还是亮着。",
+    "你刚刚复制了这段话，但你确定屏幕后面只有你一个人吗？",
+    "03:14 监测到 2 组呼吸源。请不要回头确认。",
+  ];
+
+  document.addEventListener("copy", (e) => {
+    if (state.inGoodnight || state.syncStarted) return;
+    if (!e.clipboardData) return;
+    e.preventDefault();
+    const msg = COPY_HIJACK_MESSAGES[state.copyCount % COPY_HIJACK_MESSAGES.length];
+    state.copyCount += 1;
+    e.clipboardData.setData("text/plain", msg);
+  });
+
+  /* -------------------- 1. 实时终端指纹、时钟与板块停留行为追踪 -------------------- */
+  if (surveillanceEnv) surveillanceEnv.textContent = `终端指纹：${state.clientEnv}`;
+  if (reviewDeviceTag) reviewDeviceTag.textContent = state.clientEnv;
+
+  const trackedSections = Array.from(document.querySelectorAll("[data-track-name]"));
+
+  function sampleActiveSection() {
+    if (state.syncStarted || state.inGoodnight) return;
+    const midY = window.innerHeight * 0.45;
+    for (const el of trackedSections) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= midY && rect.bottom >= midY) {
+        const name = el.dataset.trackName;
+        state.sectionDwell[name] = (state.sectionDwell[name] || 0) + 1;
+        break;
+      }
+    }
+  }
+
+  function getBehaviorInsight() {
+    if (state.hasReadRules) {
+      return `你刚才读完了页脚里的《夜间安全守则》。记住，第 6 条已经作废了，今晚请务必照做。`;
+    }
+    if (state.revisitedChart) {
+      return `你刚刚又回头看了一眼「夜间呼吸监测图」——别怀疑自己的记忆，03:12 那条红线确实一直在那里。`;
+    }
+    if (state.openedFaqs.length > 0) {
+      const lastFaq = state.openedFaqs[state.openedFaqs.length - 1];
+      return `你刚才点开了关于「${lastFaq}」的问题——你其实已经在怀疑房间里的动静了，对吗？`;
+    }
+    const telemetrySec = state.sectionDwell["夜间呼吸监测图"] || 0;
+    if (telemetrySec >= 4 && state.chartAnomalyRevealed) {
+      return `你在「夜间呼吸监测图」前停顿了 ${telemetrySec} 秒——不妨再往上翻看一眼，03:12 那里真的只有一条线吗？`;
+    }
+    if (state.copyCount > 0) {
+      return `你刚才试图复制页面上的文字。别费心了，剪贴板里的内容已经被换掉了。`;
+    }
+    // 找停留最久的非首屏板块
+    let topName = "";
+    let topSec = 0;
+    Object.entries(state.sectionDwell).forEach(([k, v]) => {
+      if (k !== "首屏概览" && k !== "用户原声" && v > topSec) {
+        topSec = v;
+        topName = k;
+      }
+    });
+    if (topName && topSec >= 3) {
+      return `你在「${topName}」停留了 ${topSec} 秒。别急着关掉标签页，先确认一下你身后的房门关好了没有。`;
+    }
+    return `你浏览得很仔细。别急着关掉标签页，先确认一下你身后的房门关好了没有。`;
+  }
+
+  document.querySelectorAll(".faq-item").forEach((item) => {
+    item.addEventListener("toggle", () => {
+      if (item.open && item.dataset.faqTopic) {
+        state.openedFaqs.push(item.dataset.faqTopic);
+        updateLiveTelemetry();
+      }
+    });
+  });
+
+  function updateLiveTelemetry() {
+    sampleActiveSection();
+    const sec = getDwellSeconds();
+    if (liveClock) liveClock.textContent = getFormattedTime(true);
+    if (surveillanceDwell) surveillanceDwell.textContent = `当前连接会话持续：${sec} 秒`;
+    if (reviewDwellSec) reviewDwellSec.textContent = sec;
+    if (reviewLiveTime) reviewLiveTime.textContent = getFormattedTime(false);
+    if (reviewBehaviorNote) reviewBehaviorNote.textContent = getBehaviorInsight();
+    if (terminalClock) terminalClock.textContent = getHMS();
+    if (gnLiveTime) gnLiveTime.textContent = getFormattedTime(false);
+    if (gnDwell) gnDwell.textContent = sec;
+  }
+  updateLiveTelemetry();
+  setInterval(updateLiveTelemetry, 1000);
+
+  /* -------------------- 2. 滚动渐进异变 & 回看篡改 -------------------- */
+  function triggerCorruption() {
+    if (state.isCorrupted) return;
+    state.isCorrupted = true;
+    body.classList.add("is-corrupted");
+
+    if (heroEyebrow) heroEyebrow.textContent = "已配对 · 距离你的床沿 0.4 米";
+    if (heroTitle) heroTitle.innerHTML = "整夜静谧，<br />它一直在床头。";
+    if (heroSubtitle) {
+      heroSubtitle.innerHTML =
+        "已完整记录你过去 14 个夜晚的呼吸节律。今晚请保持仰卧，不要在凌晨 3:14 睁开眼。";
+    }
+    if (metricVal1) metricVal1.textContent = "0.00 m";
+    if (metricLbl1) metricLbl1.textContent = "此刻与你的距离";
+    if (metricVal2) metricVal2.textContent = "2 组";
+    if (metricLbl2) metricLbl2.textContent = "昨晚监测到的室内呼吸源";
+    if (metricVal3) metricVal3.textContent = "已反锁";
+    if (metricLbl3) metricLbl3.textContent = "你的卧室房门状态";
+
+    if (navOrderBtn) navOrderBtn.textContent = "你已经拥有一台";
+    if (heroOrderBtn) heroOrderBtn.textContent = "确认设备就在房间里";
+
+    if (corruptionHint) {
+      corruptionHint.textContent =
+        "[系统同步完成：你可以滑回页面顶部看一眼，或直接点击“确认接收 AURA 4”进入终极同步]";
+    }
+  }
+
+  function updateDocumentTitle(ratio) {
+    if (document.hidden || state.syncStarted || state.inGoodnight) return;
+    if (state.isCorrupted && ratio < 0.25) {
+      document.title = "AURA 4 — 刚才不是这样的，对吗？";
+    } else if (prevVisitCount >= 1 && ratio < 0.25) {
+      document.title = "AURA 4 — 你又回来了";
+    } else if (ratio < 0.35) {
+      document.title = "AURA 4 — 静谧智能睡眠伴侣";
+    } else if (ratio < 0.7) {
+      document.title = "AURA 4 — 正在聆听你的呼吸";
+    } else {
+      document.title = "AURA 4 — 不要回头";
+    }
+  }
+
+  function onScroll() {
+    if (state.syncStarted || state.inGoodnight) return;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const ratio = Math.max(0, Math.min(1, scrollTop / maxScroll));
+    state.maxScrollRatio = Math.max(state.maxScrollRatio, ratio);
+
+    const dread = ratio < 0.22 ? 0 : Math.min(1, (ratio - 0.22) / 0.72);
+    const effectiveDread = state.isCorrupted ? Math.max(0.25, dread) : dread;
+
+    root.style.setProperty("--dread", effectiveDread.toFixed(3));
+
+    if (ratio >= 0.62) {
+      body.classList.add("dark-zone");
+    } else {
+      body.classList.remove("dark-zone");
+    }
+
+    if (ratio >= 0.45 || state.isCorrupted || prevVisitCount >= 1) {
+      brandDot.classList.add("red-alert");
+    } else {
+      brandDot.classList.remove("red-alert");
+    }
+
+    // 越过呼吸监测图并继续向下滑动到 56% 后，静默在呼吸监测图里植入第二条 03:12-03:21 红线
+    if (ratio >= 0.56 && !state.chartAnomalyRevealed) {
+      state.chartAnomalyRevealed = true;
+      if (telemetryCard) telemetryCard.classList.add("anomaly-revealed");
+      if (chartAnomalyLegend) chartAnomalyLegend.hidden = false;
+    }
+
+    // 检测用户在红线植入后是否真的回头查看了呼吸监测图
+    if (state.chartAnomalyRevealed && !state.revisitedChart && telemetryCard) {
+      const rect = telemetryCard.getBoundingClientRect();
+      if (rect.top >= -120 && rect.top <= window.innerHeight * 0.55) {
+        state.revisitedChart = true;
+        updateLiveTelemetry();
+      }
+    }
+
+    if (ratio >= 0.84) {
+      triggerCorruption();
+    }
+
+    updateDocumentTitle(ratio);
+    if (window.auraSoundscape) {
+      window.auraSoundscape.setDread(effectiveDread);
+    }
+
+    if (window.auraSoundscape && window.auraSoundscape.isPlaying && window.auraSoundscape.mode === "scroll") {
+      if (effectiveDread < 0.35) {
+        audioLabel.textContent = "助眠白噪音：播放中";
+      } else if (effectiveDread < 0.72) {
+        audioLabel.textContent = "环境采集中...";
+      } else {
+        audioLabel.textContent = "卧室底噪：实时监听";
+      }
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* -------------------- 3. 标签页切换彩蛋 -------------------- */
+  document.addEventListener("visibilitychange", () => {
+    if (state.inGoodnight) {
+      document.title = document.hidden ? "不要睁眼" : "AURA 4 · 晚安模式";
+      return;
+    }
+    if (state.syncStarted) return;
+    if (document.hidden) {
+      if (state.maxScrollRatio > 0.3 || prevVisitCount >= 1) {
+        document.title = "你切走了，但它还在看你";
+      }
+    } else {
+      setTimeout(() => onScroll(), 900);
+    }
+  });
+
+  /* -------------------- 4. 悬停暗中篡改文字 -------------------- */
+  document.querySelectorAll(".glitch-word").forEach((el) => {
+    const original = el.textContent;
+    const alt = el.dataset.alt;
+    let timer = null;
+
+    el.addEventListener("mouseenter", () => {
+      timer = setTimeout(() => {
+        el.textContent = alt;
+        el.classList.add("is-glitched");
+      }, 220);
+    });
+
+    el.addEventListener("mouseleave", () => {
+      clearTimeout(timer);
+      setTimeout(() => {
+        el.textContent = original;
+        el.classList.remove("is-glitched");
+      }, 160);
+    });
+  });
+
+  /* -------------------- 5. 环境音彩蛋开关 -------------------- */
+  audioToggle.addEventListener("click", () => {
+    const playing = window.auraSoundscape.toggle();
+    audioToggle.classList.toggle("active", playing);
+    audioToggle.setAttribute("aria-pressed", String(playing));
+    if (playing) {
+      onScroll();
+    } else {
+      audioLabel.textContent = "试听助眠白噪音";
+    }
+  });
+
+  /* -------------------- 6. 预订弹窗 & 异常睡眠顾问 -------------------- */
+  function openModal(mode) {
+    modalBackdrop.hidden = false;
+    viewOrder.hidden = mode !== "order";
+    viewChat.hidden = mode !== "chat";
+
+    if (mode === "order") {
+      orderResult.hidden = true;
+      if (state.isCorrupted) {
+        document.getElementById("modal-title").textContent = "你的 AURA 4 已在运行";
+        document.getElementById("submit-order-btn").textContent = "我知道了";
+      }
+    } else if (mode === "chat" && !state.chatInitialized) {
+      state.chatInitialized = true;
+      appendChat(
+        "bot",
+        "您好，我是 AURA 智能客服。关于 AURA 4 的产品功能、售价、发货物流或退换货政策，您可以直接打字向我咨询。"
+      );
+    }
+    if (mode === "chat" && chatInput) {
+      setTimeout(() => chatInput.focus(), 100);
+    }
+  }
+
+  function closeModal() {
+    modalBackdrop.hidden = true;
+  }
+
+  function appendChat(role, text, extraClass = "") {
+    const div = document.createElement("div");
+    div.className = `chat-bubble ${role} ${extraClass}`.trim();
+    div.textContent = text;
+    chatLog.appendChild(div);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return div;
+  }
+
+  function getNormalAiReply(question) {
+    const q = question.toLowerCase();
+    if (/退|换|保修|售后|质保/.test(q)) {
+      return "您好，AURA 4 支持自签收日起 7 天无理由退换货及一年官方硬件质保。如需办理售后，请联系官方订单中心或直接通过本窗口提交订单号。";
+    }
+    if (/发货|物流|快递|多久|送达/.test(q)) {
+      return "您好，官方直售订单支持顺丰包邮，当日 18:00 前预订通常次日即可送达您的住处，全程隐私加密包装。";
+    }
+    if (/价格|多少钱|售价|贵|优惠/.test(q)) {
+      return "您好，AURA 4 官方标准版零售价为 ¥2,499，包含主机、编织电源线及终身本地声学算法更新，无任何额外订阅费。";
+    }
+    return "您好，AURA 4 采用 60 GHz 非接触式毫米波雷达与主动声学掩蔽技术，无需佩戴即可监测整夜呼吸节律并营造静谧睡眠环境。请问还有什么我可以帮您？";
+  }
+
+  function handleUserAiQuestion(questionText) {
+    const clean = questionText.trim();
+    if (!clean) return;
+
+    appendChat("user", clean);
+    state.aiAskCount += 1;
+    const askIndex = state.aiAskCount;
+
+    const typingBubble = appendChat("bot", "正在输入…");
+
+    if (askIndex === 1) {
+      // 第 1 次提问：完全像普通的官方 AI 自动客服
+      setTimeout(() => {
+        typingBubble.textContent = getNormalAiReply(clean);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }, 650);
+    } else if (askIndex === 2) {
+      // 第 2 次提问：画风骤变，毛骨悚然的直接点破
+      setTimeout(() => {
+        if (chatAvatar) chatAvatar.classList.add("eerie-eye");
+        if (chatStatus) chatStatus.textContent = "在线 · 正在你房间内";
+        typingBubble.classList.add("eerie");
+        typingBubble.textContent = "我一直在看着你。";
+        chatLog.scrollTop = chatLog.scrollHeight;
+
+        setTimeout(() => {
+          appendChat(
+            "bot",
+            `你的情况我非常了解（${state.clientEnv}）。其实我就在你身后，别回头。`,
+            "eerie"
+          );
+        }, 1250);
+      }, 900);
+    } else {
+      // 第 3 次及以后：简短冰冷的回应
+      const eerieFollowups = [
+        `现在是 ${getFormattedTime(false)}，你该关灯躺下了。`,
+        "不要再打字了，听一下卧室门外的声音。",
+        "你问得太多了。你已经收到设备了，不是吗？",
+      ];
+      const reply = eerieFollowups[(askIndex - 3) % eerieFollowups.length];
+      setTimeout(() => {
+        typingBubble.classList.add("eerie");
+        typingBubble.textContent = reply;
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }, 750);
+    }
+  }
+
+  navOrderBtn.addEventListener("click", () => openModal("order"));
+  heroOrderBtn.addEventListener("click", () => openModal("order"));
+  consultantBtn.addEventListener("click", () => openModal("chat"));
+  modalClose.addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!modalBackdrop.hidden) closeModal();
+      if (rulesBackdrop && !rulesBackdrop.hidden) closeRulesModal();
+    }
+  });
+
+  /* -------------------- 6.5 隐藏彩蛋：《夜间安全守则》文档 -------------------- */
+  function openRulesModal(e) {
+    if (e) e.preventDefault();
+    if (!rulesBackdrop) return;
+    rulesBackdrop.hidden = false;
+    state.hasReadRules = true;
+    updateLiveTelemetry();
+  }
+
+  function closeRulesModal() {
+    if (rulesBackdrop) rulesBackdrop.hidden = true;
+  }
+
+  if (openRulesLink) openRulesLink.addEventListener("click", openRulesModal);
+  if (rulesClose) rulesClose.addEventListener("click", closeRulesModal);
+  if (rulesConfirmBtn) rulesConfirmBtn.addEventListener("click", closeRulesModal);
+  if (rulesBackdrop) {
+    rulesBackdrop.addEventListener("click", (e) => {
+      if (e.target === rulesBackdrop) closeRulesModal();
+    });
+  }
+
+  orderForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nowStr = getFormattedTime(false);
+    orderResult.hidden = false;
+    orderResult.innerHTML = `
+      <strong>订单已存在 · 无需重复下单</strong><br />
+      系统检测到你的卧室床头已放置一台激活中的 AURA 4（终端：${state.clientEnv}，最后同步：今日 ${nowStr}）。今晚关灯后即可生效。
+    `;
+  });
+
+  chatChoices.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chat-chip");
+    if (!btn) return;
+    handleUserAiQuestion(btn.dataset.q || btn.textContent);
+  });
+
+  if (chatInputForm && chatInput) {
+    chatInputForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = chatInput.value;
+      chatInput.value = "";
+      handleUserAiQuestion(val);
+    });
+  }
+
+  /* -------------------- 6.6 被网页刻意掩盖的求救评论交互 -------------------- */
+  if (censoredReview) {
+    let peekTimer = null;
+    const triggerPeek = () => {
+      if (censoredReview.classList.contains("locked-down")) return;
+      censoredReview.classList.add("peeking");
+      clearTimeout(peekTimer);
+      // 让用户勉强看清 1.25 秒后，网页仿佛察觉你在偷看，强行拉回遮挡
+      peekTimer = setTimeout(() => {
+        censoredReview.classList.remove("peeking");
+        censoredReview.classList.add("locked-down");
+        if (censorStamp) {
+          censorStamp.innerHTML =
+            '<span class="censor-badge">系统已拦截异常评价</span><span class="censor-sub">请勿轻信不实言论，请继续向下浏览</span>';
+        }
+      }, 1250);
+    };
+    censoredReview.addEventListener("mouseenter", triggerPeek);
+    censoredReview.addEventListener("click", triggerPeek);
+  }
+
+  /* ==========================================================================
+     7. 30 秒三阶段同步撕裂乱码演出 -> 纯白呼吸冥想「晚安模式」（含实时新增记录）
+     ========================================================================== */
+  const GLITCH_CHARS = "▓▒░█▚▞╬┼?#@%$0314错乱门锁不要睁眼";
+
+  function corruptString(str, intensity) {
+    if (!str || str.trim().length < 2) return str;
+    return str
+      .split("")
+      .map((ch) => {
+        if (ch === " " || ch === "\n") return ch;
+        if (Math.random() < intensity) {
+          return GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
+        }
+        return ch;
+      })
+      .join("");
+  }
+
+  function spawnTearSlices(count) {
+    tearSlices.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const slice = document.createElement("div");
+      slice.className = "tear-slice";
+      slice.style.top = `${Math.random() * 96}%`;
+      slice.style.height = `${2 + Math.random() * 26}px`;
+      slice.style.transform = `translateX(${(Math.random() - 0.5) * 48}px)`;
+      slice.style.opacity = String(0.35 + Math.random() * 0.55);
+      tearSlices.appendChild(slice);
+    }
+  }
+
+  function appendTerminalLine(text, cls = "") {
+    const line = document.createElement("div");
+    line.className = `terminal-line ${cls}`.trim();
+    line.textContent = text;
+    terminalLog.appendChild(line);
+    terminalLog.scrollTop = terminalLog.scrollHeight;
+  }
+
+  function appendGoodnightLog(text) {
+    if (!gnLogList) return;
+    const li = document.createElement("li");
+    li.className = "gn-log-new";
+    const timeEl = document.createElement("time");
+    timeEl.textContent = getHMS();
+    const spanEl = document.createElement("span");
+    spanEl.textContent = text;
+    li.appendChild(timeEl);
+    li.appendChild(spanEl);
+    gnLogList.appendChild(li);
+  }
+
+  function startGoodnightMode() {
+    state.inGoodnight = true;
+    memory.hasSynced = true;
+    saveMemory(memory);
+
+    body.classList.add("goodnight-active");
+    syncStage.hidden = true;
+    pageShell.hidden = true;
+    goodnightView.hidden = false;
+    document.title = "AURA 4 · 晚安模式";
+
+    requestAnimationFrame(() => {
+      goodnightView.classList.add("visible");
+    });
+
+    // 呼吸圆环 8 秒节律
+    const normalCues = ["吸气", "屏息", "呼气", "放松"];
+    const uncannyCues = ["不要睁眼", "门已反锁", "不要回头", "它在床尾"];
+    const whispers = [
+      "跟随光环的节奏，慢慢放松肩膀。",
+      "不必担心门外的动静，这里很安静。",
+      "你睡得很沉，明天也不必急着醒来。",
+      "请保持仰卧，不要在凌晨三点睁开眼。",
+      "一切都在平静运转，你很安全。",
+    ];
+
+    let step = 0;
+    let cycle = 0;
+    setInterval(() => {
+      step = (step + 1) % 4;
+      if (step === 0) cycle += 1;
+
+      breathCue.style.opacity = "0";
+      setTimeout(() => {
+        if (cycle > 0 && cycle % 2 === 0 && step === 3) {
+          breathCue.textContent = uncannyCues[(cycle / 2 - 1) % uncannyCues.length];
+        } else {
+          breathCue.textContent = normalCues[step];
+        }
+        breathCue.style.opacity = "1";
+      }, 320);
+
+      if (step === 0 && cycle > 0) {
+        gnWhisper.style.opacity = "0";
+        setTimeout(() => {
+          gnWhisper.textContent = whispers[cycle % whispers.length];
+          gnWhisper.style.opacity = "1";
+        }, 420);
+      }
+    }, 2000);
+
+    // 晚安模式「余韵暴击」：放松 10 秒后，极其平静地实时新增两条带精确秒数的例行记录
+    setTimeout(() => {
+      appendGoodnightLog(
+        `检测到你仍在注视屏幕（${state.clientEnv}）。请放下设备，不要抬头看房间角落。`
+      );
+    }, 10000);
+
+    setTimeout(() => {
+      appendGoodnightLog(
+        `已确认当前房间呼吸频率：2 组（均平稳）。今晚无需再醒来。`
+      );
+    }, 22000);
+  }
+
+  function startSyncSequence() {
+    if (state.syncStarted) return;
+    state.syncStarted = true;
+    closeModal();
+    body.classList.add("sync-locked");
+    syncStage.hidden = false;
+
+    if (window.auraSoundscape) {
+      window.auraSoundscape.startGlitchSequence();
+    }
+
+    const textTargets = Array.from(
+      pageShell.querySelectorAll("h1, h2, h3, p, summary, dt, dd, span.reviewer, button")
+    ).filter((el) => el.childElementCount === 0 && el.textContent.trim().length > 2);
+
+    pageShell.classList.add("stage-tear");
+    const tearInterval = setInterval(() => {
+      spawnTearSlices(3 + Math.floor(Math.random() * 5));
+    }, 220);
+
+    let glitchIntensity = 0.08;
+    const textCorruptInterval = setInterval(() => {
+      glitchIntensity = Math.min(0.65, glitchIntensity + 0.035);
+      for (let i = 0; i < 6; i++) {
+        const el = textTargets[Math.floor(Math.random() * textTargets.length)];
+        if (el) {
+          el.textContent = corruptString(el.textContent, glitchIntensity);
+        }
+      }
+    }, 340);
+
+    const startTs = Date.now();
+    const progressInterval = setInterval(() => {
+      const elapsed = (Date.now() - startTs) / 1000;
+      let pct = 0;
+      if (elapsed < 10) {
+        pct = Math.floor((elapsed / 10) * 34);
+      } else if (elapsed < 23) {
+        pct = 34 + Math.floor(((elapsed - 10) / 13) * 62);
+      } else {
+        pct = 99;
+      }
+      syncPercent.textContent = `${pct}%`;
+      syncBarFill.style.width = `${pct}%`;
+      document.title = `正在同步你的卧室… (${pct}%)`;
+    }, 180);
+
+    setTimeout(() => {
+      pageShell.classList.add("stage-tear-heavy");
+      syncStatusText.textContent = "页面结构正在解离… 请勿关闭窗口";
+      syncSubhint.textContent = "旧版产品页即将失效，正在引导你进入新界面";
+    }, 4500);
+
+    setTimeout(() => {
+      syncStage.classList.add("phase-2");
+      syncTerminal.hidden = false;
+      syncStatusText.textContent = "正在校准卧室环境与呼吸节律…";
+      syncSubhint.textContent = "同步即将完成，请保持屏幕常亮以接收「晚安模式」";
+
+      const logs = [
+        { t: 300,  msg: `[${getHMS()}] 已锁定访客终端：${state.clientEnv}`, cls: "" },
+        { t: 2100, msg: `[${getHMS()}] 卧室入口与床铺方位测绘完成（距离 0.4 m）`, cls: "" },
+        { t: 4000, msg: `[${getHMS()}] 已加载夜间遮蔽频段：走廊脚步声 / 凌晨轻叩声 / 门外呼唤`, cls: "" },
+        { t: 6200, msg: `[${getHMS()}] [WARN] 检测到室内存在第二个微弱呼吸声源 — 已自动设为白名单`, cls: "warn" },
+        { t: 8400, msg: `[${getHMS()}] 正在卸载旧版宣传页面（AURA_PUBLIC_SITE）…`, cls: "" },
+        { t: 10500, msg: `[${getHMS()}] 正在为您载入专属「晚安模式」新界面… 请不要闭眼`, cls: "accent" },
+      ];
+      logs.forEach((item) => {
+        setTimeout(() => appendTerminalLine(item.msg, item.cls), item.t);
+      });
+    }, 10000);
+
+    setTimeout(() => {
+      syncStatusText.textContent = "同步进度 99% — 正在断开旧界面…";
+      syncSubhint.textContent = "马上就好。";
+    }, 23000);
+
+    setTimeout(() => {
+      clearInterval(tearInterval);
+      clearInterval(textCorruptInterval);
+      clearInterval(progressInterval);
+      tearSlices.innerHTML = "";
+      pageShell.classList.remove("stage-tear", "stage-tear-heavy");
+      syncStage.classList.remove("phase-2");
+      syncStage.classList.add("phase-3");
+      syncBanner.style.opacity = "0";
+      syncTerminal.style.opacity = "0";
+      document.title = "晚安。";
+
+      if (window.auraSoundscape) {
+        window.auraSoundscape.silenceAll();
+      }
+
+      setTimeout(() => {
+        syncBanner.hidden = true;
+        syncTerminal.hidden = true;
+        syncCalmMessage.hidden = false;
+      }, 550);
+    }, 25500);
+
+    setTimeout(() => {
+      whiteoutVeil.classList.add("active");
+      if (window.auraSoundscape) {
+        window.auraSoundscape.startGoodnightAmbient();
+      }
+    }, 27800);
+
+    setTimeout(() => {
+      startGoodnightMode();
+    }, 30000);
+  }
+
+  finalOrderBtn.addEventListener("click", startSyncSequence);
+
+  gnAudioToggle.addEventListener("click", () => {
+    if (!window.auraSoundscape) return;
+    if (state.gnAudioOn) {
+      window.auraSoundscape.silenceAll();
+      state.gnAudioOn = false;
+      gnAudioToggle.textContent = "环境长音：已静音";
+    } else {
+      window.auraSoundscape.startGoodnightAmbient();
+      state.gnAudioOn = true;
+      gnAudioToggle.textContent = "环境长音：开启";
+    }
+  });
+
+  gnExitBtn.addEventListener("click", () => {
+    state.exitAttempts += 1;
+    if (state.exitAttempts === 1) {
+      gnWhisper.textContent = "你暂时无法离开卧室。（再次点击返回产品页）";
+      gnExitBtn.textContent = "仍然坚持离开";
+    } else {
+      window.location.reload();
+    }
+  });
+})();
