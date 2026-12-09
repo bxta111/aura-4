@@ -51,7 +51,7 @@
     copyCount: 0,
     chartAnomalyRevealed: false,
     revisitedChart: false,
-    hasReadRules: false,
+    hasReadRules: Boolean(memory.hasReadRules),
     aiAskCount: 0,
   };
 
@@ -340,25 +340,26 @@
     const ratio = Math.max(0, Math.min(1, scrollTop / maxScroll));
     state.maxScrollRatio = Math.max(state.maxScrollRatio, ratio);
 
-    const dread = ratio < 0.22 ? 0 : Math.min(1, (ratio - 0.22) / 0.72);
+    // 前 44% 保持 100% 纯净正常商业官网，让异常感大幅推迟
+    const dread = ratio < 0.44 ? 0 : Math.min(1, (ratio - 0.44) / 0.52);
     const effectiveDread = state.isCorrupted ? Math.max(0.25, dread) : dread;
 
     root.style.setProperty("--dread", effectiveDread.toFixed(3));
 
-    if (ratio >= 0.62) {
+    if (ratio >= 0.68) {
       body.classList.add("dark-zone");
     } else {
       body.classList.remove("dark-zone");
     }
 
-    if (ratio >= 0.45 || state.isCorrupted || prevVisitCount >= 1) {
+    if (ratio >= 0.56 || state.isCorrupted || prevVisitCount >= 1) {
       brandDot.classList.add("red-alert");
     } else {
       brandDot.classList.remove("red-alert");
     }
 
-    // 越过呼吸监测图并继续向下滑动到 56% 后，静默在呼吸监测图里植入第二条 03:12-03:21 红线
-    if (ratio >= 0.56 && !state.chartAnomalyRevealed) {
+    // 越过呼吸监测图并继续向下滑动到 62% 后，静默在呼吸监测图里植入第二条 03:12-03:21 红线
+    if (ratio >= 0.62 && !state.chartAnomalyRevealed) {
       state.chartAnomalyRevealed = true;
       if (telemetryCard) telemetryCard.classList.add("anomaly-revealed");
       if (chartAnomalyLegend) chartAnomalyLegend.hidden = false;
@@ -373,7 +374,7 @@
       }
     }
 
-    if (ratio >= 0.84) {
+    if (ratio >= 0.86) {
       triggerCorruption();
     }
 
@@ -585,8 +586,8 @@
       if (heroMediaCaption) {
         heroMediaCaption.textContent =
           finish === "slate"
-            ? "图示外观：雾凇曜石灰 · 阳极氧化深灰铝底座 · 2700K 漫反射呼吸光环"
-            : "图示外观：温润陶瓷白 · 航空级拉丝香槟铝底座 · 2700K 漫反射呼吸光环";
+            ? "图示外观：雾凇曜石灰 · 烟灰磨砂玻璃穹顶与深灰陶瓷底座 · 2700K 柔和漫反射"
+            : "图示外观：温润陶瓷白 · 高硼硅磨砂玻璃穹顶与哑光陶瓷底座 · 2700K 柔和漫反射";
       }
       if (inputFinish) {
         inputFinish.value = `${label} · 标准版`;

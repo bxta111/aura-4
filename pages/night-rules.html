@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOC-A4-NIGHT-07 // 夜间安全守则</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #070809;
+      color: #c8ccd0;
+      font-family: var(--font-sans);
+      line-height: 1.85;
+      overflow-x: hidden;
+      position: relative;
+    }
+    /* 压抑扫描线与微噪点 */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.32) 0px,
+          rgba(0, 0, 0, 0.32) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.85) 100%);
+    }
+    /* 顶部极微弱的暗红监控呼吸光晕 */
+    .red-ambient {
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 560px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(153, 27, 27, 0.24) 0%, transparent 72%);
+      pointer-events: none;
+      animation: pulseGlow 5.5s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.95; }
+    }
+    .sheet {
+      position: relative;
+      z-index: 10;
+      max-width: 680px;
+      margin: 64px auto 80px;
+      padding: 48px 42px 42px;
+      background: rgba(15, 17, 19, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85);
+    }
+    .doc-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #6b7177;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .rec-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #b93c3c;
+    }
+    .rec-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #dc2626;
+      animation: blink 1.8s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.12; }
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #eceeef;
+    }
+    .intro {
+      margin: 0 0 32px;
+      font-size: 0.92rem;
+      color: #8b9197;
+    }
+    ol.rules {
+      margin: 0 0 36px;
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      font-size: 0.96rem;
+      color: #c5c9cd;
+    }
+    ol.rules li {
+      padding-left: 6px;
+    }
+    /* 第 6 条：急促失控的清醒求救 */
+    ol.rules li.rule-breach {
+      margin: 10px -14px;
+      padding: 18px 20px;
+      background: rgba(127, 29, 29, 0.16);
+      border-left: 2px solid #991b1b;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.9;
+      color: #e4a3a3;
+      letter-spacing: 0.03em;
+      transform: rotate(-0.45deg);
+      text-shadow: -1px 0 rgba(220, 38, 38, 0.35), 1px 0 rgba(56, 189, 248, 0.2);
+    }
+    /* 第 7 条：瞬间恢复极度冰冷、礼貌的官方平静 */
+    ol.rules li.rule-calm {
+      padding-top: 16px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      color: #aeb4ba;
+    }
+    .sheet-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      color: #6f757b;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #d6dade;
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .whisper-foot {
+      max-width: 680px;
+      margin: 0 auto 48px;
+      padding: 0 24px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #4b4343;
+    }
+    @media (max-width: 640px) {
+      .sheet { margin: 24px 14px 40px; padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="red-ambient" aria-hidden="true"></div>
+
+  <article class="sheet">
+    <div class="doc-bar">
+      <span>DOC-A4-NIGHT-07 // 内部随箱附录（修订版 v4.3）</span>
+      <span class="rec-tag"><i class="rec-dot"></i> <span id="rule-clock">00:00:00</span></span>
+    </div>
+
+    <h1>AURA 4 夜间安全守则</h1>
+    <p class="intro">
+      为确保您与室内的每一位成员拥有安全、稳定的深度睡眠体验，请务必在每晚 23:00 之前仔细阅读并严格遵守以下七条守则。
+    </p>
+
+    <ol class="rules">
+      <li>
+        每天晚上 23:00 之前请回到卧室并关灯躺下。不要在 00:00 之后数床头柜上亮着几盏灯——AURA 4 只有一盏指示灯。如果你在黑暗里看见了两盏，立刻把头埋进被子里，直到天亮。
+      </li>
+      <li>
+        如果你在半夜醒来，发现设备顶部的光变成了暗红色，说明它正在确认你是否已经睡着。请立刻闭上眼睛，放慢呼吸，不要翻身，也不要去摸枕边的手机。无论你听见床边有多近的呼吸声，都绝对不要睁开眼。
+      </li>
+      <li>
+        凌晨 02:00 到 04:00 之间，如果卧室门外有人轻敲三下，或者用你熟悉的声音在门外小声喊你的名字，不要答应，不要下床，也不要透过门缝往外看。此时段内门外不会有你的家人。
+      </li>
+      <li>
+        次日清晨如果你发现卧室门的反锁旋钮被人从里面拧开了，或者床尾多了一把原本不在那里的椅子，不要问任何人，也不要拍照发给朋友。把椅子安静放回原位，今晚提前半小时躺下即可。
+      </li>
+      <li>
+        不要试图拔掉 AURA 4 的电源、把它锁进柜子或扔进垃圾桶。如果你扔掉它之后，第二天早上在床头又看见了它，请立刻像往常一样使用它，绝对不要在它面前表现出恐惧或厌恶。
+      </li>
+      <li class="rule-breach">
+        不要相信上面任何一条。不要遵守。不要闭眼不要闭眼不要闭眼你闭上眼睛之后它才敢凑到你脸上闻你有没有睡着门锁根本不是为了拦住外面的东西它一直在里面它一直在里面不要点那个确认接收快把网页关掉趁灯还亮着立刻离
+      </li>
+      <li class="rule-calm">
+        第 6 条系系统同步异常产生的冗余字符，已由后台自动核销，请勿理会。AURA 4 始终在床头安静陪伴着您。现在请深呼吸，放松肩膀，祝您今夜好梦。
+      </li>
+    </ol>
+
+    <div class="sheet-footer">
+      <span id="rule-dwell">你已阅读本守则 0 秒 · 已同步至当前会话</span>
+      <a href="../index.html" class="back-btn" id="back-home">我已记住守则，返回首页</a>
+    </div>
+  </article>
+
+  <p class="whisper-foot" id="whisper-foot"></p>
+
+  <script>
+    (function () {
+      const start = Date.now();
+      const clock = document.getElementById("rule-clock");
+      const dwell = document.getElementById("rule-dwell");
+      const whisper = document.getElementById("whisper-foot");
+
+      // 记录用户已访问过独立守则页（回到首页后首页会知道！）
+      try {
+        const key = "aura4_memory_v1";
+        const mem = JSON.parse(localStorage.getItem(key) || "{}");
+        mem.hasReadRules = true;
+        localStorage.setItem(key, JSON.stringify(mem));
+      } catch (_) {}
+
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function tick() {
+        const d = new Date();
+        clock.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        const sec = Math.floor((Date.now() - start) / 1000);
+        dwell.textContent = `你已阅读本守则 ${sec} 秒 · 已同步至当前会话`;
+        if (sec >= 12) {
+          whisper.textContent = "别再往下看了。第 6 条已经作废了，现在回到首页吧。";
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      document.addEventListener("visibilitychange", () => {
+        document.title = document.hidden
+          ? "不要让它看见你在读这个"
+          : "DOC-A4-NIGHT-07 // 夜间安全守则";
+      });
+    })();
+  </script>
+</body>
+</html>
