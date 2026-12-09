@@ -184,6 +184,76 @@ class AuraSoundscape {
   }
 
   /**
+   * 拒绝协议时的窒息级低频压迫演出音效（重门落锁撞击 + 2.6 秒失谐低频共振 + 轻微电流过载）
+   */
+  playRefusalPulse() {
+    this.ensureReady();
+    const now = this.ctx.currentTime;
+
+    // 1. 重门落锁式次低频重击
+    const slam = this.ctx.createOscillator();
+    const slamGain = this.ctx.createGain();
+    slam.type = "sine";
+    slam.frequency.setValueAtTime(105, now);
+    slam.frequency.exponentialRampToValueAtTime(26, now + 0.55);
+    slamGain.gain.setValueAtTime(0.0001, now);
+    slamGain.gain.linearRampToValueAtTime(0.36, now + 0.025);
+    slamGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    slam.connect(slamGain);
+    slamGain.connect(this.ctx.destination);
+    slam.start(now);
+    slam.stop(now + 0.95);
+
+    // 2. 持续 2.6 秒的强烈失谐低频共振（46Hz + 48.8Hz 窒息拍频）
+    const droneFilter = this.ctx.createBiquadFilter();
+    droneFilter.type = "lowpass";
+    droneFilter.frequency.setValueAtTime(260, now);
+    droneFilter.frequency.exponentialRampToValueAtTime(95, now + 2.6);
+
+    const droneGain = this.ctx.createGain();
+    droneGain.gain.setValueAtTime(0.0001, now);
+    droneGain.gain.linearRampToValueAtTime(0.18, now + 0.14);
+    droneGain.gain.setValueAtTime(0.16, now + 1.8);
+    droneGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+
+    const d1 = this.ctx.createOscillator();
+    const d2 = this.ctx.createOscillator();
+    d1.type = "sawtooth";
+    d2.type = "sawtooth";
+    d1.frequency.value = 46;
+    d2.frequency.value = 48.8;
+
+    d1.connect(droneFilter);
+    d2.connect(droneFilter);
+    droneFilter.connect(droneGain);
+    droneGain.connect(this.ctx.destination);
+    d1.start(now);
+    d2.start(now);
+    d1.stop(now + 2.85);
+    d2.stop(now + 2.85);
+
+    // 3. 短促模拟电流撕裂噪声
+    const len = Math.floor(this.ctx.sampleRate * 0.45);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45)) * 0.25;
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 420;
+    bp.Q.value = 1.6;
+    const nGain = this.ctx.createGain();
+    nGain.gain.value = 0.24;
+    noise.connect(bp);
+    bp.connect(nGain);
+    nGain.connect(this.ctx.destination);
+    noise.start(now + 0.03);
+  }
+
+  /**
    * 30 秒同步故障演出声场（克制低频电流 + 轻微磁带抖动，无突脸刺耳声）
    */
   startGlitchSequence() {

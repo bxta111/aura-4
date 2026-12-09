@@ -51,8 +51,14 @@
     copyCount: 0,
     chartAnomalyRevealed: false,
     revisitedChart: false,
-    hasReadRules: false,
+    hasReadRules: Boolean(memory.hasReadRules),
     aiAskCount: 0,
+    faqCorrupted: false,
+    faqOpenedSet: new Set(),
+    faqDwellSec: 0,
+    eulaUnlocked: false,
+    eulaRefusalCount: 0,
+    currentFinish: "ceramic",
   };
 
   // DOM 引用
@@ -96,9 +102,16 @@
   const modalBackdrop = document.getElementById("modal-backdrop");
   const modalClose = document.getElementById("modal-close");
   const viewOrder = document.getElementById("view-order");
-  const viewChat = document.getElementById("view-chat");
   const orderForm = document.getElementById("order-form");
   const orderResult = document.getElementById("order-result");
+  const inputFinish = document.getElementById("input-finish");
+  const heroMedia = document.getElementById("hero-media");
+  const heroImage = document.getElementById("hero-image");
+  const heroMediaCaption = document.getElementById("hero-media-caption");
+  const footerBuyLink = document.getElementById("footer-buy-link");
+
+  const chatDrawer = document.getElementById("chat-drawer");
+  const chatClose = document.getElementById("chat-close");
   const chatLog = document.getElementById("chat-log");
   const chatChoices = document.getElementById("chat-choices");
   const chatInputForm = document.getElementById("chat-input-form");
@@ -107,6 +120,21 @@
   const chatStatus = document.getElementById("chat-status");
   const censoredReview = document.getElementById("censored-review");
   const censorStamp = document.getElementById("censor-stamp");
+
+  // 终端接收用户协议 DOM
+  const eulaBackdrop = document.getElementById("eula-backdrop");
+  const eulaRedVeil = document.getElementById("eula-red-veil");
+  const refusalOverlay = document.getElementById("refusal-overlay");
+  const eulaCard = document.getElementById("eula-card");
+  const eulaTitle = document.getElementById("eula-title");
+  const eulaWarningBanner = document.getElementById("eula-warning-banner");
+  const eulaScroll = document.getElementById("eula-scroll");
+  const eulaEndMark = document.getElementById("eula-end-mark");
+  const eulaScrollHint = document.getElementById("eula-scroll-hint");
+  const eulaActions = document.getElementById("eula-actions");
+  const declineSlot = document.getElementById("decline-slot");
+  const eulaDeclineBtn = document.getElementById("eula-decline-btn");
+  const eulaAcceptBtn = document.getElementById("eula-accept-btn");
 
   // 30 秒同步演出 DOM
   const syncStage = document.getElementById("sync-stage");
@@ -257,17 +285,86 @@
     return `你浏览得很仔细。别急着关掉标签页，先确认一下你身后的房门关好了没有。`;
   }
 
+  /* -------------------- 1.5 FAQ 正常版 -> 非正常版动态替换机制 -------------------- */
+  const faqListEl = document.getElementById("faq-list");
+  const faqSectionEl = document.getElementById("faq");
+  const ABNORMAL_FAQS = [
+    {
+      topic: "暗红指示灯",
+      q: "如果我半夜醒来发现指示灯是暗红色的，该怎么办？",
+      a: "请立刻闭上眼睛，保持呼吸平稳，假装自己仍在熟睡。不要试图起身，也不要去拔电源线。大约 7 分钟后，指示灯会重新恢复柔和的暖白色。",
+    },
+    {
+      topic: "退货",
+      q: "我可以申请七天无理由退货吗？",
+      a: "可以。但根据我们的物流追踪记录，你的 AURA 4 并不愿意离开你的房间。它很喜欢你卧室的朝向。",
+    },
+    {
+      topic: "关闭设备",
+      q: "如何彻底关闭 AURA 4？",
+      a: "你无法关闭它。你只能习惯它。",
+    },
+    {
+      topic: "页面异常",
+      q: "为什么我刚才往上翻的时候，页面好像跟第一次看的不一样？",
+      a: "你没有看错。你停留得太久了，有些东西在你看不见的时候已经变了。",
+    },
+  ];
+
+  function corruptFaqSection() {
+    if (state.faqCorrupted || !faqListEl) return;
+    state.faqCorrupted = true;
+    faqListEl.classList.add("faq-switching");
+
+    setTimeout(() => {
+      const items = faqListEl.querySelectorAll(".faq-item");
+      items.forEach((item, idx) => {
+        const data = ABNORMAL_FAQS[idx];
+        if (!data) return;
+        item.dataset.faqTopic = data.topic;
+        const sum = item.querySelector("summary");
+        const p = item.querySelector("p");
+        if (sum) sum.textContent = data.q;
+        if (p) p.textContent = data.a;
+      });
+      faqListEl.classList.remove("faq-switching");
+    }, 220);
+  }
+
   document.querySelectorAll(".faq-item").forEach((item) => {
     item.addEventListener("toggle", () => {
-      if (item.open && item.dataset.faqTopic) {
-        state.openedFaqs.push(item.dataset.faqTopic);
-        updateLiveTelemetry();
+      if (item.open) {
+        if (item.dataset.faqIndex !== undefined) {
+          state.faqOpenedSet.add(item.dataset.faqIndex);
+          // 点开 3 个及以上回答，立即替换为非正常版
+          if (state.faqOpenedSet.size >= 3) {
+            corruptFaqSection();
+          }
+        }
+        if (item.dataset.faqTopic) {
+          state.openedFaqs.push(item.dataset.faqTopic);
+          updateLiveTelemetry();
+        }
       }
     });
   });
 
+  function checkFaqDwell() {
+    if (state.faqCorrupted || state.syncStarted || state.inGoodnight || !faqSectionEl) return;
+    const rect = faqSectionEl.getBoundingClientRect();
+    const inView = rect.top < window.innerHeight * 0.75 && rect.bottom > window.innerHeight * 0.2;
+    if (inView) {
+      state.faqDwellSec += 1;
+      // 在 FAQ 区域停留超过 5 秒，立即替换为非正常版
+      if (state.faqDwellSec > 5) {
+        corruptFaqSection();
+      }
+    }
+  }
+
   function updateLiveTelemetry() {
     sampleActiveSection();
+    checkFaqDwell();
     const sec = getDwellSeconds();
     if (liveClock) liveClock.textContent = getFormattedTime(true);
     if (surveillanceDwell) surveillanceDwell.textContent = `当前连接会话持续：${sec} 秒`;
@@ -302,10 +399,29 @@
 
     if (navOrderBtn) navOrderBtn.textContent = "你已经拥有一台";
     if (heroOrderBtn) heroOrderBtn.textContent = "确认设备就在房间里";
+    syncHeroVisual();
+  }
 
-    if (corruptionHint) {
-      corruptionHint.textContent =
-        "[系统同步完成：你可以滑回页面顶部看一眼，或直接点击“确认接收 AURA 4”进入终极同步]";
+  function syncHeroVisual() {
+    if (!heroMedia || !heroImage) return;
+    const isSlate = state.currentFinish === "slate";
+    if (state.isCorrupted && isSlate) {
+      heroImage.src = "images/hero-slate-corrupted.jpg";
+      heroMedia.classList.remove("finish-slate");
+      heroMedia.classList.add("slate-silhouette-active");
+      if (heroMediaCaption) {
+        heroMediaCaption.textContent =
+          "图示外观：雾凇曜石灰 · 检测到背景存在静止人形轮廓（已自动忽略）";
+      }
+    } else {
+      heroImage.src = "images/hero-studio.jpg";
+      heroMedia.classList.remove("slate-silhouette-active");
+      heroMedia.classList.toggle("finish-slate", isSlate);
+      if (heroMediaCaption) {
+        heroMediaCaption.textContent = isSlate
+          ? "图示外观：雾凇曜石灰 · 烟灰磨砂玻璃穹顶与深灰陶瓷底座 · 2700K 柔和漫反射"
+          : "图示外观：温润陶瓷白 · 高硼硅磨砂玻璃穹顶与哑光陶瓷底座 · 2700K 柔和漫反射";
+      }
     }
   }
 
@@ -334,25 +450,26 @@
     const ratio = Math.max(0, Math.min(1, scrollTop / maxScroll));
     state.maxScrollRatio = Math.max(state.maxScrollRatio, ratio);
 
-    const dread = ratio < 0.22 ? 0 : Math.min(1, (ratio - 0.22) / 0.72);
+    // 前 44% 保持 100% 纯净正常商业官网，让异常感大幅推迟
+    const dread = ratio < 0.44 ? 0 : Math.min(1, (ratio - 0.44) / 0.52);
     const effectiveDread = state.isCorrupted ? Math.max(0.25, dread) : dread;
 
     root.style.setProperty("--dread", effectiveDread.toFixed(3));
 
-    if (ratio >= 0.62) {
+    if (ratio >= 0.68) {
       body.classList.add("dark-zone");
     } else {
       body.classList.remove("dark-zone");
     }
 
-    if (ratio >= 0.45 || state.isCorrupted || prevVisitCount >= 1) {
+    if (ratio >= 0.56 || state.isCorrupted || prevVisitCount >= 1) {
       brandDot.classList.add("red-alert");
     } else {
       brandDot.classList.remove("red-alert");
     }
 
-    // 越过呼吸监测图并继续向下滑动到 56% 后，静默在呼吸监测图里植入第二条 03:12-03:21 红线
-    if (ratio >= 0.56 && !state.chartAnomalyRevealed) {
+    // 越过呼吸监测图并继续向下滑动到 62% 后，静默在呼吸监测图里植入第二条 03:12-03:21 红线
+    if (ratio >= 0.62 && !state.chartAnomalyRevealed) {
       state.chartAnomalyRevealed = true;
       if (telemetryCard) telemetryCard.classList.add("anomaly-revealed");
       if (chartAnomalyLegend) chartAnomalyLegend.hidden = false;
@@ -367,7 +484,7 @@
       }
     }
 
-    if (ratio >= 0.84) {
+    if (ratio >= 0.86) {
       triggerCorruption();
     }
 
@@ -440,32 +557,36 @@
     }
   });
 
-  /* -------------------- 6. 预订弹窗 & 异常睡眠顾问 -------------------- */
-  function openModal(mode) {
+  /* -------------------- 6. 预订弹窗 & 右下角滑出式 AI 实时客服 -------------------- */
+  function openOrderModal() {
     modalBackdrop.hidden = false;
-    viewOrder.hidden = mode !== "order";
-    viewChat.hidden = mode !== "chat";
+    if (viewOrder) viewOrder.hidden = false;
+    orderResult.hidden = true;
+    if (state.isCorrupted) {
+      document.getElementById("modal-title").textContent = "你的 AURA 4 已在运行";
+      document.getElementById("submit-order-btn").textContent = "我知道了";
+    }
+  }
 
-    if (mode === "order") {
-      orderResult.hidden = true;
-      if (state.isCorrupted) {
-        document.getElementById("modal-title").textContent = "你的 AURA 4 已在运行";
-        document.getElementById("submit-order-btn").textContent = "我知道了";
-      }
-    } else if (mode === "chat" && !state.chatInitialized) {
+  function closeModal() {
+    modalBackdrop.hidden = true;
+  }
+
+  function toggleChatDrawer(forceState) {
+    if (!chatDrawer) return;
+    const willOpen = typeof forceState === "boolean" ? forceState : chatDrawer.hidden;
+    chatDrawer.hidden = !willOpen;
+
+    if (willOpen && !state.chatInitialized) {
       state.chatInitialized = true;
       appendChat(
         "bot",
         "您好，我是 AURA 智能客服。关于 AURA 4 的产品功能、售价、发货物流或退换货政策，您可以直接打字向我咨询。"
       );
     }
-    if (mode === "chat" && chatInput) {
-      setTimeout(() => chatInput.focus(), 100);
+    if (willOpen && chatInput) {
+      setTimeout(() => chatInput.focus(), 120);
     }
-  }
-
-  function closeModal() {
-    modalBackdrop.hidden = true;
   }
 
   function appendChat(role, text, extraClass = "") {
@@ -540,9 +661,16 @@
     }
   }
 
-  navOrderBtn.addEventListener("click", () => openModal("order"));
-  heroOrderBtn.addEventListener("click", () => openModal("order"));
-  consultantBtn.addEventListener("click", () => openModal("chat"));
+  navOrderBtn.addEventListener("click", openOrderModal);
+  heroOrderBtn.addEventListener("click", openOrderModal);
+  if (footerBuyLink) {
+    footerBuyLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      openOrderModal();
+    });
+  }
+  consultantBtn.addEventListener("click", () => toggleChatDrawer());
+  if (chatClose) chatClose.addEventListener("click", () => toggleChatDrawer(false));
   modalClose.addEventListener("click", closeModal);
   modalBackdrop.addEventListener("click", (e) => {
     if (e.target === modalBackdrop) closeModal();
@@ -550,9 +678,54 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!modalBackdrop.hidden) closeModal();
+      if (chatDrawer && !chatDrawer.hidden) toggleChatDrawer(false);
       if (rulesBackdrop && !rulesBackdrop.hidden) closeRulesModal();
     }
   });
+
+  /* -------------------- 6.2 配色选择器与评价“有用”点赞交互 -------------------- */
+  document.querySelectorAll(".finish-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".finish-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const finish = btn.dataset.finish;
+      const label = btn.dataset.label || "温润陶瓷白";
+      state.currentFinish = finish;
+      syncHeroVisual();
+      if (inputFinish) {
+        inputFinish.value = `${label} · 标准版`;
+      }
+    });
+  });
+
+  document.querySelectorAll(".helpful-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("voted")) return;
+      const n = (parseInt(btn.dataset.count, 10) || 0) + 1;
+      btn.dataset.count = String(n);
+      btn.textContent = `已有用 (${n})`;
+      btn.classList.add("voted");
+    });
+  });
+
+  /* -------------------- 6.3 全站丝滑 Scroll Reveal 滚动微动效 -------------------- */
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+    revealEls.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  }
 
   /* -------------------- 6.5 隐藏彩蛋：《夜间安全守则》文档 -------------------- */
   function openRulesModal(e) {
@@ -744,6 +917,8 @@
     if (state.syncStarted) return;
     state.syncStarted = true;
     closeModal();
+    toggleChatDrawer(false);
+    closeRulesModal();
     body.classList.add("sync-locked");
     syncStage.hidden = false;
 
@@ -852,7 +1027,92 @@
     }, 30000);
   }
 
-  finalOrderBtn.addEventListener("click", startSyncSequence);
+  /* -------------------- 7.5 终端接收用户协议：滑到底部解锁 + 拒绝心理恐怖演出 -------------------- */
+  function openEulaModal() {
+    if (!eulaBackdrop || state.syncStarted) return;
+    closeModal();
+    toggleChatDrawer(false);
+    eulaBackdrop.hidden = false;
+    body.classList.add("sync-locked");
+    if (eulaScroll) eulaScroll.scrollTop = 0;
+  }
+
+  function closeEulaModal() {
+    if (eulaBackdrop) eulaBackdrop.hidden = true;
+    if (!state.syncStarted) body.classList.remove("sync-locked");
+  }
+
+  function checkEulaBottom() {
+    if (!eulaScroll || state.eulaUnlocked) return;
+    const atBottom =
+      eulaScroll.scrollTop + eulaScroll.clientHeight >= eulaScroll.scrollHeight - 16;
+    if (atBottom) {
+      state.eulaUnlocked = true;
+      if (eulaScrollHint) eulaScrollHint.hidden = true;
+      if (eulaActions) eulaActions.hidden = false;
+    }
+  }
+
+  if (eulaScroll) {
+    eulaScroll.addEventListener("scroll", checkEulaBottom, { passive: true });
+  }
+
+  if (eulaDeclineBtn) {
+    eulaDeclineBtn.addEventListener("click", () => {
+      if (state.eulaRefusalCount > 0) return;
+      state.eulaRefusalCount = 1;
+
+      // 立刻永久禁用“不同意”按钮
+      eulaDeclineBtn.disabled = true;
+      eulaDeclineBtn.setAttribute("aria-disabled", "true");
+
+      // 1. 爆发 2.6 秒窒息级心理压迫演出：重门落锁低频共振 + 全屏暗红残影 + 压屏大字「拒绝无效」+ 弹窗剧烈震颤
+      if (window.auraSoundscape) {
+        window.auraSoundscape.playRefusalPulse();
+      }
+      document.title = "你不能拒绝。";
+
+      if (eulaRedVeil) eulaRedVeil.classList.add("active", "terror-peak");
+      if (refusalOverlay) refusalOverlay.hidden = false;
+      if (pageShell) pageShell.classList.add("stage-tear");
+      if (eulaCard) {
+        eulaCard.classList.remove("refusal-shock");
+        void eulaCard.offsetWidth;
+        eulaCard.classList.add("refusal-shock", "refusal-persisted");
+      }
+
+      // 2. 0.25s 后鲜血如粘稠液滴般彻底封死“不同意”按钮，正文结尾与标题同步异变
+      setTimeout(() => {
+        if (declineSlot) declineSlot.classList.add("blood-sealed");
+        if (eulaTitle) eulaTitle.textContent = "拒绝无效 · 你只能同意";
+        if (eulaEndMark) {
+          eulaEndMark.textContent = "—— 卧室门已反锁 · 你没有其他选项 ——";
+          eulaEndMark.style.color = "#b93c3c";
+        }
+        if (eulaWarningBanner) {
+          eulaWarningBanner.hidden = false;
+          eulaWarningBanner.textContent = `终端 ${state.clientEnv} 拒绝权限已永久吊销。现在，按下「同意并接收」。`;
+        }
+      }, 240);
+
+      // 3. 2.2s 后压屏大字淡去，背景恢复压抑暗红阴影，右侧「同意并接收」在暗处呼吸微亮等待点击
+      setTimeout(() => {
+        if (refusalOverlay) refusalOverlay.hidden = true;
+        if (pageShell) pageShell.classList.remove("stage-tear");
+        if (eulaRedVeil) eulaRedVeil.classList.remove("terror-peak");
+        if (eulaAcceptBtn) eulaAcceptBtn.classList.add("pulse-urge");
+      }, 2200);
+    });
+  }
+
+  if (eulaAcceptBtn) {
+    eulaAcceptBtn.addEventListener("click", () => {
+      closeEulaModal();
+      startSyncSequence();
+    });
+  }
+
+  finalOrderBtn.addEventListener("click", openEulaModal);
 
   gnAudioToggle.addEventListener("click", () => {
     if (!window.auraSoundscape) return;
