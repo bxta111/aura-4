@@ -497,6 +497,16 @@ body.is-corrupted .hero-media img {
   transform: scale(1.02) rotate(-0.4deg);
 }
 
+/* 雾凇曜石灰异变人影彩蛋：展示专属原图，不再重复叠暗滤镜和重复红点 */
+body.is-corrupted .hero-media.slate-silhouette-active img {
+  filter: contrast(1.06) brightness(0.96);
+  transform: scale(1.01);
+}
+
+body.is-corrupted .hero-media.slate-silhouette-active .hero-red-eye {
+  opacity: 0;
+}
+
 .hero-red-eye {
   position: absolute;
   left: 50%;
@@ -514,7 +524,17 @@ body.is-corrupted .hero-media img {
   transition: opacity 1.2s ease;
 }
 
-body.is-corrupted .hero-red-eye {
+body.is-corrupted /* 雾凇曜石灰异变人影彩蛋：展示专属原图，不再重复叠暗滤镜和重复红点 */
+body.is-corrupted .hero-media.slate-silhouette-active img {
+  filter: contrast(1.06) brightness(0.96);
+  transform: scale(1.01);
+}
+
+body.is-corrupted .hero-media.slate-silhouette-active .hero-red-eye {
+  opacity: 0;
+}
+
+.hero-red-eye {
   opacity: 0.96;
   animation: slowPulse 3.4s ease-in-out infinite;
 }

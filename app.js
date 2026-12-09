@@ -58,6 +58,7 @@
     faqDwellSec: 0,
     eulaUnlocked: false,
     eulaRefusalCount: 0,
+    currentFinish: "ceramic",
   };
 
   // DOM 引用
@@ -105,6 +106,7 @@
   const orderResult = document.getElementById("order-result");
   const inputFinish = document.getElementById("input-finish");
   const heroMedia = document.getElementById("hero-media");
+  const heroImage = document.getElementById("hero-image");
   const heroMediaCaption = document.getElementById("hero-media-caption");
   const footerBuyLink = document.getElementById("footer-buy-link");
 
@@ -397,6 +399,30 @@
 
     if (navOrderBtn) navOrderBtn.textContent = "你已经拥有一台";
     if (heroOrderBtn) heroOrderBtn.textContent = "确认设备就在房间里";
+    syncHeroVisual();
+  }
+
+  function syncHeroVisual() {
+    if (!heroMedia || !heroImage) return;
+    const isSlate = state.currentFinish === "slate";
+    if (state.isCorrupted && isSlate) {
+      heroImage.src = "images/hero-slate-corrupted.jpg";
+      heroMedia.classList.remove("finish-slate");
+      heroMedia.classList.add("slate-silhouette-active");
+      if (heroMediaCaption) {
+        heroMediaCaption.textContent =
+          "图示外观：雾凇曜石灰 · 检测到背景存在静止人形轮廓（已自动忽略）";
+      }
+    } else {
+      heroImage.src = "images/hero-studio.jpg";
+      heroMedia.classList.remove("slate-silhouette-active");
+      heroMedia.classList.toggle("finish-slate", isSlate);
+      if (heroMediaCaption) {
+        heroMediaCaption.textContent = isSlate
+          ? "图示外观：雾凇曜石灰 · 烟灰磨砂玻璃穹顶与深灰陶瓷底座 · 2700K 柔和漫反射"
+          : "图示外观：温润陶瓷白 · 高硼硅磨砂玻璃穹顶与哑光陶瓷底座 · 2700K 柔和漫反射";
+      }
+    }
   }
 
   function updateDocumentTitle(ratio) {
@@ -664,15 +690,8 @@
       btn.classList.add("active");
       const finish = btn.dataset.finish;
       const label = btn.dataset.label || "温润陶瓷白";
-      if (heroMedia) {
-        heroMedia.classList.toggle("finish-slate", finish === "slate");
-      }
-      if (heroMediaCaption) {
-        heroMediaCaption.textContent =
-          finish === "slate"
-            ? "图示外观：雾凇曜石灰 · 烟灰磨砂玻璃穹顶与深灰陶瓷底座 · 2700K 柔和漫反射"
-            : "图示外观：温润陶瓷白 · 高硼硅磨砂玻璃穹顶与哑光陶瓷底座 · 2700K 柔和漫反射";
-      }
+      state.currentFinish = finish;
+      syncHeroVisual();
       if (inputFinish) {
         inputFinish.value = `${label} · 标准版`;
       }
