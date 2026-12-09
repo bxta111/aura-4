@@ -2800,6 +2800,91 @@ body.is-corrupted .chat-drawer {
   opacity: 1;
 }
 
+.eula-red-veil.terror-peak {
+  opacity: 1;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(90, 8, 10, 0.38) 12%,
+    rgba(65, 4, 6, 0.88) 100%
+  );
+}
+
+/* 拒绝瞬间全屏压迫残影与大字 */
+.refusal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1450;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 2, 3, 0.62);
+  animation: refusalFlash 2.2s ease forwards;
+}
+
+.refusal-overlay[hidden] {
+  display: none !important;
+}
+
+.refusal-glitch-lines {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(220, 38, 38, 0.14) 0px,
+      rgba(220, 38, 38, 0.14) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  animation: linesJitter 0.14s steps(2, end) infinite;
+}
+
+.refusal-stamp {
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: stampSlam 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.refusal-big {
+  font-size: clamp(2.4rem, 7vw, 4.4rem);
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: #dc2626;
+  text-shadow:
+    -3px 0 rgba(255, 40, 40, 0.75),
+    3px 0 rgba(56, 189, 248, 0.35),
+    0 0 42px rgba(185, 28, 28, 0.9);
+}
+
+.refusal-small {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  letter-spacing: 0.22em;
+  color: #fca5a5;
+}
+
+@keyframes stampSlam {
+  from { transform: scale(1.26); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+@keyframes refusalFlash {
+  0%   { opacity: 0; }
+  8%   { opacity: 1; }
+  74%  { opacity: 0.94; }
+  100% { opacity: 0; }
+}
+
+@keyframes linesJitter {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(2px); }
+  100% { transform: translateY(-1px); }
+}
+
 .eula-card {
   position: relative;
   z-index: 2;
@@ -2896,9 +2981,14 @@ body.is-corrupted .chat-drawer {
 }
 
 .eula-footer {
-  padding: 16px 28px 22px;
+  padding: 16px 28px 26px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: #101214;
+  overflow: visible;
+}
+
+.eula-card {
+  overflow: visible;
 }
 
 .eula-scroll-hint {
@@ -2912,16 +3002,21 @@ body.is-corrupted .chat-drawer {
 .eula-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 14px;
+  align-items: center;
 }
 
 .eula-actions[hidden] {
   display: none !important;
 }
 
-.btn-eula-decline {
+.decline-slot {
   position: relative;
-  overflow: hidden;
+  width: 100%;
+}
+
+.btn-eula-decline {
+  width: 100%;
   padding: 12px 18px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -2930,38 +3025,66 @@ body.is-corrupted .chat-drawer {
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.25s ease, color 0.25s ease;
+  transition: border-color 0.25s ease, opacity 0.3s ease;
 }
 
-.btn-eula-decline:hover {
+.btn-eula-decline:hover:not(:disabled) {
   border-color: rgba(255, 255, 255, 0.35);
 }
 
-/* 鲜红色覆盖层：点不同意后如血墨般盖掉按钮原文字 */
-.decline-blood {
+.btn-eula-decline:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+  border-color: rgba(127, 29, 29, 0.55);
+}
+
+/* 逼真液态鲜血封死图层（溅落蔓延 + 缓慢下垂血滴，完全遮蔽且禁止点击） */
+.blood-seal {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px;
-  background: linear-gradient(135deg, #991b1b 0%, #dc2626 52%, #7f1d1d 100%);
-  color: #fff5f5;
-  font-weight: 700;
+  left: -8px;
+  right: -8px;
+  top: -8px;
+  height: 98px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scaleY(0.15);
+  transform-origin: top center;
+  filter: drop-shadow(0 6px 14px rgba(120, 8, 10, 0.72));
+  transition:
+    opacity 0.22s ease,
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 4;
+}
+
+.decline-slot.blood-sealed .blood-seal {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.decline-slot.blood-sealed .btn-eula-decline {
+  opacity: 0.25;
+}
+
+.blood-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.blood-seal-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 19px;
+  text-align: center;
   font-size: 0.88rem;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.btn-eula-decline.blood-covered {
-  border-color: #dc2626;
-  box-shadow: 0 0 22px rgba(220, 38, 38, 0.45);
-}
-
-.btn-eula-decline.blood-covered .decline-blood {
-  clip-path: inset(0 0 0 0);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 215, 215, 0.42);
+  text-decoration: line-through;
+  text-decoration-color: #2c0204;
+  text-decoration-thickness: 2px;
+  pointer-events: none;
 }
 
 .btn-eula-accept {
@@ -2982,7 +3105,12 @@ body.is-corrupted .chat-drawer {
 
 .btn-eula-accept.pulse-urge {
   background: #ffffff;
-  box-shadow: 0 0 28px rgba(255, 255, 255, 0.35);
+  animation: acceptUrge 2.2s ease-in-out infinite;
+}
+
+@keyframes acceptUrge {
+  0%, 100% { box-shadow: 0 0 18px rgba(255, 255, 255, 0.24); }
+  50%      { box-shadow: 0 0 38px rgba(255, 255, 255, 0.6); }
 }
 
 /* ---------- 响应式适配 ---------- */

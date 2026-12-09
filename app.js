@@ -122,14 +122,16 @@
   // 终端接收用户协议 DOM
   const eulaBackdrop = document.getElementById("eula-backdrop");
   const eulaRedVeil = document.getElementById("eula-red-veil");
+  const refusalOverlay = document.getElementById("refusal-overlay");
   const eulaCard = document.getElementById("eula-card");
   const eulaTitle = document.getElementById("eula-title");
   const eulaWarningBanner = document.getElementById("eula-warning-banner");
   const eulaScroll = document.getElementById("eula-scroll");
+  const eulaEndMark = document.getElementById("eula-end-mark");
   const eulaScrollHint = document.getElementById("eula-scroll-hint");
   const eulaActions = document.getElementById("eula-actions");
+  const declineSlot = document.getElementById("decline-slot");
   const eulaDeclineBtn = document.getElementById("eula-decline-btn");
-  const declineBlood = document.getElementById("decline-blood");
   const eulaAcceptBtn = document.getElementById("eula-accept-btn");
 
   // 30 秒同步演出 DOM
@@ -1036,60 +1038,51 @@
     eulaScroll.addEventListener("scroll", checkEulaBottom, { passive: true });
   }
 
-  const REFUSAL_STAGES = [
-    {
-      btnText: "你无法拒绝",
-      banner: "拒绝请求已被系统驳回。AURA 4 已在你房间内完成绑定，你没有拒绝权限。",
-      title: "拒绝无效 · 请重新确认",
-    },
-    {
-      btnText: "点右边那个",
-      banner: `终端 ${state.clientEnv} 已被锁定。不要浪费时间了，点右边的「同意并接收」。`,
-      title: "你还在犹豫什么？",
-    },
-    {
-      btnText: "我就在你身后",
-      banner: "不要回头。现在按下「同意并接收」，今晚一切都会很安静。",
-      title: "请立刻同意协议",
-    },
-    {
-      btnText: "同 意",
-      banner: "你只能同意。",
-      title: "你只能同意",
-    },
-  ];
-
   if (eulaDeclineBtn) {
     eulaDeclineBtn.addEventListener("click", () => {
-      const idx = Math.min(state.eulaRefusalCount, REFUSAL_STAGES.length - 1);
-      const stage = REFUSAL_STAGES[idx];
-      state.eulaRefusalCount += 1;
+      if (state.eulaRefusalCount > 0) return;
+      state.eulaRefusalCount = 1;
 
-      // 强烈心理恐怖压迫演出：低频重击声 + 弹窗剧烈震颤 + 全屏边缘暗红渗入 + 鲜红覆写“不同意”按钮
+      // 立刻永久禁用“不同意”按钮
+      eulaDeclineBtn.disabled = true;
+      eulaDeclineBtn.setAttribute("aria-disabled", "true");
+
+      // 1. 爆发 2.6 秒窒息级心理压迫演出：重门落锁低频共振 + 全屏暗红残影 + 压屏大字「拒绝无效」+ 弹窗剧烈震颤
       if (window.auraSoundscape) {
         window.auraSoundscape.playRefusalPulse();
       }
       document.title = "你不能拒绝。";
 
-      if (eulaRedVeil) eulaRedVeil.classList.add("active");
+      if (eulaRedVeil) eulaRedVeil.classList.add("active", "terror-peak");
+      if (refusalOverlay) refusalOverlay.hidden = false;
+      if (pageShell) pageShell.classList.add("stage-tear");
       if (eulaCard) {
         eulaCard.classList.remove("refusal-shock");
-        void eulaCard.offsetWidth; // 强制重排以重复触发震颤动画
+        void eulaCard.offsetWidth;
         eulaCard.classList.add("refusal-shock", "refusal-persisted");
       }
-      if (eulaTitle) eulaTitle.textContent = stage.title;
-      if (eulaWarningBanner) {
-        eulaWarningBanner.hidden = false;
-        eulaWarningBanner.textContent = stage.banner;
-      }
 
-      // 鲜红覆盖层先回退再猛地盖上新文字，制造强烈视觉冲击
-      eulaDeclineBtn.classList.remove("blood-covered");
-      void eulaDeclineBtn.offsetWidth;
-      if (declineBlood) declineBlood.textContent = stage.btnText;
-      eulaDeclineBtn.classList.add("blood-covered");
+      // 2. 0.25s 后鲜血如粘稠液滴般彻底封死“不同意”按钮，正文结尾与标题同步异变
+      setTimeout(() => {
+        if (declineSlot) declineSlot.classList.add("blood-sealed");
+        if (eulaTitle) eulaTitle.textContent = "拒绝无效 · 你只能同意";
+        if (eulaEndMark) {
+          eulaEndMark.textContent = "—— 卧室门已反锁 · 你没有其他选项 ——";
+          eulaEndMark.style.color = "#b93c3c";
+        }
+        if (eulaWarningBanner) {
+          eulaWarningBanner.hidden = false;
+          eulaWarningBanner.textContent = `终端 ${state.clientEnv} 拒绝权限已永久吊销。现在，按下「同意并接收」。`;
+        }
+      }, 240);
 
-      if (eulaAcceptBtn) eulaAcceptBtn.classList.add("pulse-urge");
+      // 3. 2.2s 后压屏大字淡去，背景恢复压抑暗红阴影，右侧「同意并接收」在暗处呼吸微亮等待点击
+      setTimeout(() => {
+        if (refusalOverlay) refusalOverlay.hidden = true;
+        if (pageShell) pageShell.classList.remove("stage-tear");
+        if (eulaRedVeil) eulaRedVeil.classList.remove("terror-peak");
+        if (eulaAcceptBtn) eulaAcceptBtn.classList.add("pulse-urge");
+      }, 2200);
     });
   }
 

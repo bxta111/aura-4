@@ -827,6 +827,15 @@
   <!-- ==================== 终端接收用户协议弹窗（滚到底部才显示同意/不同意） ==================== -->
   <div class="eula-backdrop" id="eula-backdrop" hidden>
     <div class="eula-red-veil" id="eula-red-veil" aria-hidden="true"></div>
+    <!-- 拒绝瞬间全屏压迫残影层 -->
+    <div class="refusal-overlay" id="refusal-overlay" hidden aria-hidden="true">
+      <div class="refusal-glitch-lines"></div>
+      <div class="refusal-stamp">
+        <span class="refusal-big">拒 绝 无 效</span>
+        <span class="refusal-small">你 没 有 选 择 权 · 卧 室 门 已 反 锁</span>
+      </div>
+    </div>
+
     <div class="eula-card" id="eula-card" role="dialog" aria-modal="true" aria-labelledby="eula-title">
       <header class="eula-header">
         <p class="eula-doc-id" id="eula-doc-id">AURA-EULA-2026-04 // 终端激活前必读</p>
@@ -854,16 +863,43 @@
           5.1 本产品享有一年有限硬件质保，但不包含因“指示灯转为暗红色”或“设备在丢弃后自行返回床头”引发的退换诉求。<br />
           5.2 本协议一经点击「同意」即刻生效并永久绑定当前卧室，不可撤销。若您尝试拒绝本协议，系统将自动介入并重新确认您的真实意愿。
         </p>
-        <p class="eula-end-mark">—— 协议正文结束 ——</p>
+        <p class="eula-end-mark" id="eula-end-mark">—— 协议正文结束 ——</p>
       </div>
 
       <footer class="eula-footer">
         <p class="eula-scroll-hint" id="eula-scroll-hint">请滑动阅读至协议最底部以继续 &darr;</p>
         <div class="eula-actions" id="eula-actions" hidden>
-          <button type="button" class="btn-eula-decline" id="eula-decline-btn">
-            <span class="decline-orig">不同意</span>
-            <span class="decline-blood" id="decline-blood" aria-hidden="true"></span>
-          </button>
+          <div class="decline-slot" id="decline-slot">
+            <button type="button" class="btn-eula-decline" id="eula-decline-btn">
+              <span class="decline-orig">不同意</span>
+            </button>
+            <!-- 逼真液态鲜血封死覆盖层（含垂落血滴，彻底遮住按钮且不可点击） -->
+            <div class="blood-seal" id="blood-seal" aria-hidden="true">
+              <svg class="blood-svg" viewBox="0 0 260 110" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#b91c1c"/>
+                    <stop offset="42%" stop-color="#880f12"/>
+                    <stop offset="100%" stop-color="#450507"/>
+                  </linearGradient>
+                </defs>
+                <!-- 覆盖按钮本体的不规则鲜血斑块 + 5 条长短不一的垂落血滴 -->
+                <path fill="url(#bloodGrad)" d="
+                  M 6,16 C 24,2 72,4 118,8 C 166,2 222,0 252,14
+                  C 262,22 260,44 250,52
+                  C 244,57 242,76 238,76 C 234,76 233,57 224,55
+                  C 210,52 204,96 198,96 C 192,96 191,56 176,55
+                  C 158,54 152,69 146,69 C 140,69 138,54 122,55
+                  C 104,56 99,106 92,106 C 85,106 84,56 66,55
+                  C 50,54 45,82 39,82 C 33,82 32,56 16,52
+                  C 2,46 0,24 6,16 Z" />
+                <!-- 湿润暗红高光反光 -->
+                <ellipse cx="64" cy="20" rx="28" ry="4" fill="#ef4444" opacity="0.32"/>
+                <ellipse cx="186" cy="18" rx="34" ry="3.5" fill="#f87171" opacity="0.25"/>
+              </svg>
+              <span class="blood-seal-text">不同意</span>
+            </div>
+          </div>
           <button type="button" class="btn-eula-accept" id="eula-accept-btn">同意并接收</button>
         </div>
       </footer>
