@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AURA 4 — 静谧智能睡眠伴侣</title>
+  <title>AURA 4 — 静谧智能睡眠与声学伴侣 | AURA Labs 官方商城</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -13,21 +13,27 @@
 
   <!-- 页面主内容包装层（用于 30 秒演出时的整体撕裂与 RGB 错位） -->
   <div class="page-shell" id="page-shell">
+    <!-- 顶部真实电商礼遇公告条 -->
+    <div class="promo-bar" id="promo-bar">
+      <span>2026 冬季礼遇：官方直售 AURA 4 享 12 期免息分期，顺丰次日达并附赠 30 天居家试睡服务。</span>
+    </div>
+
     <!-- 顶部极简导航栏 -->
     <header class="site-nav">
       <div class="nav-inner">
-        <a href="#top" class="brand" aria-label="AURA 4">
+        <a href="#top" class="brand" aria-label="AURA Labs">
           <span class="brand-dot" id="brand-dot"></span>
-          <span class="brand-name">AURA 4</span>
+          <span class="brand-name">AURA</span>
+          <span class="brand-model">4</span>
         </a>
 
         <nav class="nav-links" aria-label="主导航">
           <a href="#overview">概览</a>
-          <a href="#features">声学架构</a>
+          <a href="#features">声学与设计</a>
           <a href="#telemetry">呼吸监测</a>
           <a href="#specs">技术规格</a>
-          <a href="#reviews">用户原声</a>
-          <a href="#faq">支持</a>
+          <a href="#reviews">用户评价</a>
+          <a href="#faq">售后支持</a>
         </nav>
 
         <div class="nav-actions">
@@ -37,40 +43,87 @@
             </span>
             <span class="audio-label" id="audio-label">试听助眠白噪音</span>
           </button>
-          <button type="button" class="btn-primary-sm" id="nav-order-btn">立即预订</button>
+          <button type="button" class="btn-primary-sm" id="nav-order-btn">立即选购</button>
         </div>
       </div>
     </header>
 
     <main id="top">
-      <!-- ==================== 第一幕：首屏（0% - 20%，100% 极简商业真实感） ==================== -->
+      <!-- ==================== 第一幕：大厂商业级首屏（0% - 20%） ==================== -->
       <section class="hero" id="overview" data-track-name="首屏概览">
         <div class="container hero-inner">
-          <p class="eyebrow" id="hero-eyebrow">全新第四代 · 毫米波睡眠与声学伴侣</p>
+          <p class="eyebrow" id="hero-eyebrow">全新第四代 · 非接触式毫米波睡眠与声学伴侣</p>
           <h1 class="hero-title" id="hero-title">
             整夜静谧，<br />从此触手可及。
           </h1>
           <p class="hero-subtitle" id="hero-subtitle">
-            搭载第四代非接触式毫米波雷达与自适应声学引擎，精准贴合你的呼吸节律，
+            搭载第四代 60 GHz 毫米波呼吸感知与 RoomSync 声学引擎，以温润陶瓷与航空铝材雕琢，
             <span class="glitch-word" data-alt="整夜注视">温柔守护</span>你每一个不被打扰的深睡夜晚。
           </p>
 
-          <div class="hero-cta-row">
-            <button type="button" class="btn-primary" id="hero-order-btn">预订 AURA 4</button>
-            <a href="#features" class="btn-link" id="hero-learn-link">进一步了解 &rsaquo;</a>
+          <!-- 真实电商评分与现货标签 -->
+          <div class="hero-trust-row">
+            <span class="trust-stars">★★★★★</span>
+            <span>4.9 / 5.0</span>
+            <span class="trust-sep">·</span>
+            <a href="#reviews" class="trust-link">1,842 条已验证住户评价</a>
+            <span class="trust-sep">·</span>
+            <span class="trust-price" id="hero-price-text">¥2,499 起（¥208.25/月 × 12期）</span>
           </div>
 
-          <figure class="hero-media" id="hero-media">
+          <!-- 真实感交互：配色选择器 + 选购按钮 -->
+          <div class="hero-buy-bar">
+            <div class="finish-picker" role="group" aria-label="外观配色选择">
+              <button type="button" class="finish-btn active" data-finish="ceramic" data-label="温润陶瓷白">
+                <i class="swatch swatch-ceramic"></i>
+                <span>温润陶瓷白</span>
+              </button>
+              <button type="button" class="finish-btn" data-finish="slate" data-label="雾凇曜石灰">
+                <i class="swatch swatch-slate"></i>
+                <span>雾凇曜石灰</span>
+              </button>
+            </div>
+
+            <div class="hero-cta-row">
+              <button type="button" class="btn-primary" id="hero-order-btn">立即选购 AURA 4</button>
+              <a href="#features" class="btn-link" id="hero-learn-link">探索声学架构 &rsaquo;</a>
+            </div>
+          </div>
+
+          <figure class="hero-media reveal" id="hero-media">
             <img
-              src="images/hero-mini.jpg"
-              alt="AURA 4 智能睡眠伴侣产品摄影图"
+              src="images/hero-studio.jpg"
+              alt="AURA 4 温润陶瓷白智能睡眠伴侣产品摄影图"
               id="hero-image"
             />
+            <!-- 回看污染后在设备光带中央浮现的冰冷暗红微光 -->
             <span class="hero-red-eye" aria-hidden="true"></span>
-            <figcaption class="sr-only">AURA 4 陶瓷白编织声学智能睡眠伴侣</figcaption>
+            <figcaption class="hero-media-caption" id="hero-media-caption">
+              图示外观：温润陶瓷白 · 航空级拉丝香槟铝底座 · 2700K 漫反射呼吸光环
+            </figcaption>
           </figure>
 
-          <div class="hero-metrics">
+          <!-- 权威认证与设计奖项条（极强商业背书） -->
+          <div class="awards-strip reveal">
+            <div class="award-item">
+              <strong>Red Dot 2026</strong>
+              <span>红点产品设计大奖</span>
+            </div>
+            <div class="award-item">
+              <strong>TÜV Rheinland</strong>
+              <span>低蓝光与零频闪认证</span>
+            </div>
+            <div class="award-item">
+              <strong>60 GHz mmWave</strong>
+              <span>非接触式医用级雷达</span>
+            </div>
+            <div class="award-item">
+              <strong>CCC / SRRC</strong>
+              <span>国家无线电核准认证</span>
+            </div>
+          </div>
+
+          <div class="hero-metrics reveal">
             <div class="metric">
               <span class="metric-value" id="metric-val-1">0.02 dB</span>
               <span class="metric-label" id="metric-lbl-1">自适应环境底噪抵消</span>
@@ -87,11 +140,11 @@
         </div>
       </section>
 
-      <!-- ==================== 第二幕：极度克制的专业声学介绍（Show, don't tell） ==================== -->
-      <section class="section features-section" id="features" data-track-name="声学与感知">
+      <!-- ==================== 第二幕：高端商业视觉 + App 界面预览 + 呼吸监测图 ==================== -->
+      <section class="section features-section" id="features" data-track-name="声学与设计">
         <div class="container">
-          <div class="section-header">
-            <p class="section-tag">声学与感知</p>
+          <div class="section-header reveal">
+            <p class="section-tag">工业设计与声学感知</p>
             <h2 class="section-title">
               零佩戴负担，<br />只留给夜晚纯粹的安静。
             </h2>
@@ -101,10 +154,10 @@
           </div>
 
           <div class="bento-grid">
-            <!-- 宽卡：真实卧室摄影图 -->
-            <article class="bento-card bento-wide">
+            <!-- 宽卡：高端杂志精修卧室商业大片 -->
+            <article class="bento-card bento-wide reveal">
               <div class="bento-media">
-                <img src="images/bedroom-real.jpg" alt="静谧卧室中的床铺与半掩房门" loading="lazy" />
+                <img src="images/bedroom-editorial.jpg" alt="柔和晨光下静谧极简卧室与床头的 AURA 4" loading="lazy" />
               </div>
               <div class="bento-body">
                 <span class="card-kicker">空间自适应声场 · RoomSync 4</span>
@@ -115,8 +168,8 @@
               </div>
             </article>
 
-            <!-- 小卡 1 -->
-            <article class="bento-card">
+            <!-- 小卡 1：主动静默屏障 -->
+            <article class="bento-card reveal">
               <div class="bento-body">
                 <span class="card-kicker">主动静默屏障</span>
                 <h3>滤除突发声响，守住深睡阈值。</h3>
@@ -126,19 +179,37 @@
               </div>
             </article>
 
-            <!-- 小卡 2 -->
-            <article class="bento-card">
+            <!-- 小卡 2：AURA Companion App 逼真手机界面预览 -->
+            <article class="bento-card app-preview-card reveal">
               <div class="bento-body">
-                <span class="card-kicker">昼夜微光指示环</span>
-                <h3>以 2700K 暖光，替代刺耳闹钟。</h3>
-                <p>
-                  清晨唤醒前 20 分钟，顶部微光环将模拟日出亮度平滑递增。当传感器在夜间识别到室内生物体数量发生变化时，指示灯将由暖白自动切换为低照度暗红色以进入静默留存模式²。
+                <span class="card-kicker">AURA Companion App · iOS &amp; Android</span>
+                <h3>清晨醒来，睡眠质量一目了然。</h3>
+                <div class="phone-mockup" aria-label="AURA 手机应用界面预览">
+                  <div class="phone-status">
+                    <span>07:15</span>
+                    <span>AURA 4 · 已连接</span>
+                  </div>
+                  <div class="phone-score-row">
+                    <div>
+                      <span class="phone-label">昨晚睡眠评分</span>
+                      <strong class="phone-score">96</strong>
+                    </div>
+                    <span class="phone-pill">深睡 3h 42m</span>
+                  </div>
+                  <div class="phone-stats">
+                    <div><span>平均呼吸</span><strong>14.2 /分</strong></div>
+                    <div><span>环境底噪</span><strong>18 dB</strong></div>
+                    <div><span>微光环</span><strong>2700K</strong></div>
+                  </div>
+                </div>
+                <p class="app-footnote">
+                  注：当传感器在夜间识别到室内生物体数量发生变化时，指示灯将由暖白切换为低照度暗红色进入静默留存模式²。
                 </p>
               </div>
             </article>
 
-            <!-- 宽卡：客观异常数据 — 双呼吸波纹临床监测图 -->
-            <article class="bento-card bento-wide telemetry-card" id="telemetry" data-track-name="夜间呼吸监测图">
+            <!-- 宽卡：临床监测样本（初始完全正常单线，下翻 56% 后暗中植入 03:12-03:21 第二条红线） -->
+            <article class="bento-card bento-wide telemetry-card reveal" id="telemetry" data-track-name="夜间呼吸监测图">
               <div class="bento-body">
                 <div class="telemetry-header">
                   <div>
@@ -151,7 +222,6 @@
                   </div>
                 </div>
 
-                <!-- 极度真实的健康 App 风格呼吸曲线图，但在 03:12-03:21 悄然出现第二条呼吸线 -->
                 <div class="chart-wrap">
                   <svg class="breath-chart" viewBox="0 0 880 250" role="img" aria-label="23:00至07:00夜间呼吸频率监测曲线图">
                     <defs>
@@ -161,7 +231,6 @@
                       </linearGradient>
                     </defs>
 
-                    <!-- 背景参考网格 -->
                     <g stroke="#e5e5ea" stroke-width="1">
                       <line x1="56" y1="36" x2="852" y2="36"/>
                       <line x1="56" y1="86" x2="852" y2="86"/>
@@ -169,7 +238,7 @@
                       <line x1="56" y1="186" x2="852" y2="186"/>
                     </g>
 
-                    <!-- 03:12 - 03:21 异常微弱高亮区（初始隐藏，用户往下滑后再被弱引导回看时悄然浮现） -->
+                    <!-- 03:12 - 03:21 异常区（初始隐藏，下翻越过后静默植入） -->
                     <g id="chart-anomaly-layer" class="chart-anomaly-layer">
                       <rect x="458" y="36" width="84" height="150" fill="rgba(158, 27, 27, 0.055)"/>
                       <line x1="458" y1="36" x2="458" y2="186" stroke="rgba(158, 27, 27, 0.28)" stroke-dasharray="3 3"/>
@@ -182,7 +251,6 @@
                       <text x="464" y="69" fill="#6e6e73" font-size="10.5">次级呼吸源 (0.35m)</text>
                     </g>
 
-                    <!-- Y 轴刻度 -->
                     <g fill="#8e8e93" font-size="11" font-family="ui-monospace, monospace">
                       <text x="12" y="40">20 /m</text>
                       <text x="12" y="90">16 /m</text>
@@ -190,13 +258,11 @@
                       <text x="12" y="190">8 /m</text>
                     </g>
 
-                    <!-- 主呼吸曲线（受试者 #01：平稳 14 次/分） -->
                     <path d="M 56,102 C 110,96 155,112 210,115 C 265,118 320,122 380,119 C 425,117 458,121 500,114 C 542,108 595,120 655,118 C 720,116 785,104 852,96 L 852,186 L 56,186 Z"
                           fill="url(#primaryFill)"/>
                     <path d="M 56,102 C 110,96 155,112 210,115 C 265,118 320,122 380,119 C 425,117 458,121 500,114 C 542,108 595,120 655,118 C 720,116 785,104 852,96"
                           fill="none" stroke="#0071e3" stroke-width="2.2"/>
 
-                    <!-- X 轴时间刻度 -->
                     <g fill="#8e8e93" font-size="11" font-family="ui-monospace, monospace">
                       <text x="56" y="210">23:00</text>
                       <text x="155" y="210">00:00</text>
@@ -229,7 +295,7 @@
       <!-- ==================== 第三幕：错误配图 & 阈限空间 & 冷静异常的参数表（45% - 70%） ==================== -->
       <section class="section misplaced-section" id="lifestyle" data-track-name="家庭与陪伴">
         <div class="container">
-          <div class="section-header">
+          <div class="section-header reveal">
             <p class="section-tag">家庭与陪伴</p>
             <h2 class="section-title">
               与挚爱<span class="typo">家入</span>，共享安心整夜。
@@ -239,7 +305,7 @@
             </p>
           </div>
 
-          <figure class="misplaced-figure">
+          <figure class="misplaced-figure reveal">
             <div class="misplaced-img-wrap">
               <img src="images/hallway-real.jpg" alt="昏暗空荡、无限延伸的红毯走廊与紧闭的房门" loading="lazy" />
             </div>
@@ -254,15 +320,15 @@
       <!-- 技术规格参数表（极其冷静的专业合规口径） -->
       <section class="section specs-section" id="specs" data-track-name="技术规格">
         <div class="container">
-          <div class="section-header">
+          <div class="section-header reveal">
             <p class="section-tag">技术规格</p>
             <h2 class="section-title">精密如一，细致<span class="typo">人</span>微。</h2>
           </div>
 
-          <dl class="specs-table">
+          <dl class="specs-table reveal">
             <div class="spec-row">
               <dt>尺寸与重量</dt>
-              <dd>高 142 mm · 直径 118 mm · 标称净重 680 g（长期放置于卧室后允许存在 ±18 g 的质量漂移）</dd>
+              <dd>高 68 mm · 直径 164 mm · 标称净重 680 g（长期放置于卧室后允许存在 ±18 g 的质量漂移）</dd>
             </div>
             <div class="spec-row">
               <dt>传感器与声学</dt>
@@ -300,21 +366,21 @@
         </div>
       </section>
 
-      <!-- ==================== 第四幕：深夜监测存档 & 电商真实感崩坏评价（70% - 88%） ==================== -->
+      <!-- ==================== 第四幕：暗黑声学实验室 & 电商级真实单栏评价流（70% - 88%） ==================== -->
       <section class="section surveillance-section" id="monitoring" data-track-name="深夜监控存档">
         <div class="container">
-          <div class="section-header">
-            <p class="section-tag">夜间行为建模 · ARCHIVE-04</p>
+          <div class="section-header reveal">
+            <p class="section-tag">AURA ACOUSTIC LAB · 夜间行为建模 ARCHIVE-04</p>
             <h2 class="section-title">我们比你更熟悉你的卧室。</h2>
             <p class="section-desc">
               经过 72 小时的静默学习，AURA 4 不仅知道你习惯在几点关灯，也知道你通常在凌晨几点翻身、几点起夜，以及你睡着后，是谁一直站在床边看着你。
             </p>
           </div>
 
-          <figure class="surveillance-frame">
+          <figure class="surveillance-frame reveal">
             <div class="surveillance-hud" aria-hidden="true">
               <span class="hud-rec"><i class="rec-dot"></i> REC</span>
-              <span class="hud-time" id="live-clock">2026-12-08 00:00:00</span>
+              <span class="hud-time" id="live-clock">2026-12-09 00:00:00</span>
               <span class="hud-cam">CAM-04 // BEDROOM_INTERNAL</span>
             </div>
             <img src="images/monitor-deep.png" alt="深夜俯拍视角下空荡的极简卧室与床头微弱红光" loading="lazy" />
@@ -326,46 +392,89 @@
         </div>
       </section>
 
-      <!-- 用户真实评价区（更真实的电商评价 + 官方冷静回复） -->
-      <section class="section reviews-section" id="reviews" data-track-name="用户原声">
+      <!-- 真实电商感单栏评价区（带 4.9 汇总面板、头像、已购版本、点赞按钮） -->
+      <section class="section reviews-section" id="reviews" data-track-name="用户评价">
         <div class="container">
-          <div class="section-header">
-            <p class="section-tag">用户原声</p>
-            <h2 class="section-title">来自已验证住户的真实反馈。</h2>
-            <p class="section-desc">所有评价均来自已连续佩戴或静置超过 14 晚的实名用户。</p>
+          <div class="section-header reveal">
+            <p class="section-tag">已验证住户评价</p>
+            <h2 class="section-title">来自 1,842 位住户的真实声音。</h2>
+            <p class="section-desc">所有评价均来自已连续静置超过 14 晚的官方直售订单。</p>
+          </div>
+
+          <!-- 真实电商感评分汇总面板 -->
+          <div class="review-summary-card reveal">
+            <div class="summary-score-box">
+              <strong class="summary-big-score">4.9</strong>
+              <span class="summary-stars">★★★★★</span>
+              <span class="summary-count">共 1,842 条真实评价 · 98.4% 好评</span>
+            </div>
+            <div class="summary-tags">
+              <span class="summary-tag active">全部 (1,842)</span>
+              <span class="summary-tag">入睡更快 (914)</span>
+              <span class="summary-tag">质感极佳 (628)</span>
+              <span class="summary-tag">夜间报告 (142)</span>
+              <span class="summary-tag">非常安静 (158)</span>
+            </div>
           </div>
 
           <div class="reviews-grid">
-            <article class="review-card">
-              <div class="review-meta">
+            <!-- 评价 1 -->
+            <article class="review-card reveal">
+              <div class="review-top">
+                <div class="reviewer-info">
+                  <span class="avatar-badge">林</span>
+                  <div>
+                    <div class="reviewer-name">林女士 <span class="verified-pill">已验证购买</span></div>
+                    <div class="reviewer-sub">温润陶瓷白 · 标准版 · 购买于 92 天前</div>
+                  </div>
+                </div>
                 <span class="stars">★★★★★</span>
-                <span class="reviewer">林女士 · 已使用 92 天</span>
               </div>
               <p class="review-text">
-                哑光白色的织物手感很好，放在床头很百搭。第一周我就睡得特别沉，连早上的闹钟都听不见了，醒来的时候总觉得这一觉睡了很久，强烈推荐。
+                实物比官网图还要温润，陶瓷和拉丝铝的接缝做得很细腻，放在床头很百搭。第一周我就睡得特别沉，连早上的闹钟都听不见了，醒来的时候总觉得这一觉睡了很久，强烈推荐。
               </p>
+              <div class="review-actions">
+                <button type="button" class="helpful-btn" data-count="47">有用 (47)</button>
+              </div>
             </article>
 
-            <article class="review-card">
-              <div class="review-meta">
+            <!-- 评价 2：带弱引导回看呼吸图 + 官方冷静回复 -->
+            <article class="review-card reveal">
+              <div class="review-top">
+                <div class="reviewer-info">
+                  <span class="avatar-badge">陈</span>
+                  <div>
+                    <div class="reviewer-name">陈先生 <span class="verified-pill">已验证购买</span></div>
+                    <div class="reviewer-sub">雾凇曜石灰 · 标准版 · 购买于 41 天前</div>
+                  </div>
+                </div>
                 <span class="stars">★★★★☆</span>
-                <span class="reviewer">陈先生 · 已使用 41 天</span>
               </div>
               <p class="review-text">
                 降噪和白噪音确实没得说，但我有个小问题：刚才看<a href="#telemetry" class="subtle-backlink">上面「呼吸监测」那张示例图</a>的时候，03:12 那段明明只有一条蓝线吧？怎么我往下翻完再回头看一眼，下面好像凭空多了一条红线？是我看花眼了吗？而且我自己整租的房子，App 凌晨三点也总显示 2 个呼吸源。
               </p>
               <div class="official-reply">
-                <strong>AURA 官方回复：</strong>您好，示例图自发布以来从未修改过，AURA 4 毫米波感知范围严格限制在承重墙以内，误报率低于 0.001%。请放心使用，夜间无需刻意起身或回头确认。
+                <strong>AURA 官方客服回复：</strong>您好，示例图自发布以来从未修改过，AURA 4 毫米波感知范围严格限制在承重墙以内，误报率低于 0.001%。请放心使用，夜间无需刻意起身或回头确认。
+              </div>
+              <div class="review-actions">
+                <button type="button" class="helpful-btn" data-count="129">有用 (129)</button>
               </div>
             </article>
 
-            <article class="review-card review-censored" id="censored-review">
-              <div class="review-meta">
+            <!-- 评价 3：被网页刻意遮挡掩盖的正常人求救评论 -->
+            <article class="review-card review-censored reveal" id="censored-review">
+              <div class="review-top">
+                <div class="reviewer-info">
+                  <span class="avatar-badge avatar-anon">?</span>
+                  <div>
+                    <div class="reviewer-name">匿名用户</div>
+                    <div class="reviewer-sub">未关联订单 · 发布于 3 小时前</div>
+                  </div>
+                </div>
                 <span class="stars-wrap">
                   <span class="stars-real">★☆☆☆☆</span>
                   <span class="stars-fake" aria-hidden="true">★★★★★</span>
                 </span>
-                <span class="reviewer">匿名用户 · 3 小时前</span>
               </div>
               <p class="review-text censored-text">
                 如果你还能看到这条评论，<span class="redact">请立刻把</span>这整个网页<span class="redact">关掉！！</span>别继续往下翻，也<span class="redact">绝对不要点</span>最底下那个确认按钮！这个网站<span class="redact">根本没有卖</span>什么助眠仪，它一直在<span class="redact">记录你的房间和</span>——
@@ -376,31 +485,54 @@
               </div>
             </article>
 
-            <article class="review-card review-glitched">
-              <div class="review-meta">
+            <!-- 评价 4 -->
+            <article class="review-card review-glitched reveal">
+              <div class="review-top">
+                <div class="reviewer-info">
+                  <span class="avatar-badge">周</span>
+                  <div>
+                    <div class="reviewer-name">周* <span class="verified-pill">已验证购买</span></div>
+                    <div class="reviewer-sub">温润陶瓷白 · 标准版 · 购买于 27 天前</div>
+                  </div>
+                </div>
                 <span class="stars">★★★★★</span>
-                <span class="reviewer">周* · 已使用 27 天</span>
               </div>
               <p class="review-text">
                 很好用很好用很好用它现在就亮着红灯在旁边看着我打字很好用不要买不要再往下翻了很好用五星好评推荐大家购买
               </p>
+              <div class="review-actions">
+                <button type="button" class="helpful-btn" data-count="14">有用 (14)</button>
+              </div>
             </article>
 
-            <article class="review-card review-glitched">
-              <div class="review-meta">
+            <!-- 评价 5 -->
+            <article class="review-card review-glitched reveal">
+              <div class="review-top">
+                <div class="reviewer-info">
+                  <span class="avatar-badge avatar-anon">×</span>
+                  <div>
+                    <div class="reviewer-name">[账号已注销]</div>
+                    <div class="reviewer-sub">系统自动签收 · 14 天前</div>
+                  </div>
+                </div>
                 <span class="stars">★★★★★</span>
-                <span class="reviewer">[账号已注销] · 14 天前</span>
               </div>
               <p class="review-text">
                 我根本没有下单买过这个东西。上周二加班回家它就已经插在我的床头柜上了。我把它装进袋子扔进了小区垃圾桶，第二天早上醒来它又在床头亮着微弱的灯。今天是我第 4 天不敢闭眼。
               </p>
             </article>
 
-            <!-- 实时点破用户真实设备与页面停留行为的评价 -->
-            <article class="review-card review-you">
-              <div class="review-meta">
+            <!-- 评价 6：点破当前访客 -->
+            <article class="review-card review-you reveal">
+              <div class="review-top">
+                <div class="reviewer-info">
+                  <span class="avatar-badge avatar-you">你</span>
+                  <div>
+                    <div class="reviewer-name">当前访客（<span id="review-device-tag">已识别</span>）</div>
+                    <div class="reviewer-sub">实时会话 · 刚刚</div>
+                  </div>
+                </div>
                 <span class="stars">★★★★★</span>
-                <span class="reviewer">当前访客（<span id="review-device-tag">已识别</span>）· 刚刚</span>
               </div>
               <p class="review-text">
                 你已经在这个页面停留了 <strong id="review-dwell-sec">0</strong> 秒，当前时间 <strong id="review-live-time">--:--</strong>。
@@ -414,12 +546,12 @@
       <!-- ==================== 第五幕：FAQ 与 终极触发区（88% - 100%） ==================== -->
       <section class="section faq-section" id="faq" data-track-name="常见问题">
         <div class="container">
-          <div class="section-header">
-            <p class="section-tag">常见问题</p>
+          <div class="section-header reveal">
+            <p class="section-tag">常见问题与支持</p>
             <h2 class="section-title">或许你正想问这些。</h2>
           </div>
 
-          <div class="faq-list">
+          <div class="faq-list reveal">
             <details class="faq-item" data-faq-topic="暗红指示灯">
               <summary>如果我半夜醒来发现指示灯是暗红色的，该怎么办？</summary>
               <p>
@@ -450,7 +582,7 @@
           </div>
 
           <!-- 底部终极行动卡片：点击触发 30 秒三阶段同步崩坏演出 -->
-          <div class="final-cta">
+          <div class="final-cta reveal">
             <p class="final-kicker">AURA 4 · 已就绪</p>
             <h2>准备好迎接今晚了吗？</h2>
             <p class="final-desc">
@@ -466,36 +598,97 @@
       </section>
     </main>
 
+    <!-- 正规大厂 4 列网站地图页脚（把《夜间安全守则》低调藏在底栏条款里） -->
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <p>Copyright &copy; 2026 AURA Labs Inc. 保留所有权利（包括你的睡眠记录）。</p>
-        <div class="footer-links">
-          <a href="#faq">隐私政策（已默认同意）</a>
-          <a href="#rules" id="open-rules-link">夜间安全守则</a>
-          <span class="footer-icp">备案号：请勿在凌晨三点回应敲门声</span>
-          <button type="button" class="reset-memory-btn" id="reset-memory-btn" title="重置本地访问记忆以便重新体验首次访问">清除观测记忆</button>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h4>探索产品</h4>
+            <a href="#overview">AURA 4 标准版</a>
+            <a href="#features">RoomSync 4 声学架构</a>
+            <a href="#telemetry">毫米波呼吸监测</a>
+            <a href="#specs">技术规格与包装</a>
+          </div>
+          <div class="footer-col">
+            <h4>购买与服务</h4>
+            <a href="#overview" id="footer-buy-link">官方直售商城</a>
+            <a href="#faq">12 期免息分期</a>
+            <a href="#faq">30 天居家试睡</a>
+            <a href="#faq">一年有限硬件保修</a>
+          </div>
+          <div class="footer-col">
+            <h4>关于 AURA Labs</h4>
+            <a href="#monitoring">AURA 声学实验室</a>
+            <a href="#reviews">已验证住户原声</a>
+            <a href="#faq">隐私与本地加密</a>
+            <a href="#faq">合规与无线电认证</a>
+          </div>
+          <div class="footer-col">
+            <h4>客户支持</h4>
+            <p class="footer-hotline">400-804-0314</p>
+            <p class="footer-hours">人工服务：每日 09:00–21:00<br />AI 实时客服：7×24 小时在线</p>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>Copyright &copy; 2026 上海栖眠声学科技有限公司（AURA Labs Inc.）保留所有权利。</p>
+          <div class="footer-links">
+            <a href="#faq">隐私政策</a>
+            <a href="#rules" id="open-rules-link">夜间安全守则</a>
+            <span class="footer-icp">沪ICP备20260314号-4</span>
+            <button type="button" class="reset-memory-btn" id="reset-memory-btn" title="重置本地访问记忆以便重新体验首次访问">清除观测记忆</button>
+          </div>
         </div>
       </div>
     </footer>
 
-    <!-- 右下角常见“AI 实时客服”悬浮按钮 -->
+    <!-- 右下角常见“AI 咨询”悬浮按钮 -->
     <button type="button" class="consultant-fab" id="consultant-btn" aria-label="打开 AI 实时客服">
       <span class="fab-dot"></span>
       <span class="fab-text">AI 咨询</span>
     </button>
   </div>
 
-  <!-- 极简模态框：预订 / 异常客服 -->
+  <!-- 右下角真·滑出式 AI 实时客服浮窗（不挡页面阅读，更像真官网） -->
+  <aside class="chat-drawer" id="chat-drawer" hidden aria-label="AURA AI 实时客服">
+    <div class="chat-header">
+      <span class="chat-avatar" id="chat-avatar"></span>
+      <div class="chat-header-meta">
+        <h3 id="chat-title">AURA AI 实时客服</h3>
+        <p class="chat-status" id="chat-status">在线 · 7×24 智能解答产品与退换货</p>
+      </div>
+      <button type="button" class="chat-close" id="chat-close" aria-label="收起客服">&times;</button>
+    </div>
+    <div class="chat-log" id="chat-log"></div>
+    <div class="chat-choices" id="chat-choices">
+      <button type="button" class="chat-chip" data-q="AURA 4 有什么核心功能？">产品核心功能</button>
+      <button type="button" class="chat-chip" data-q="支持七天无理由退换货吗？">退换货政策</button>
+      <button type="button" class="chat-chip" data-q="下单后多久发货？">发货与物流</button>
+    </div>
+    <form class="chat-input-form" id="chat-input-form">
+      <input
+        type="text"
+        id="chat-input"
+        placeholder="输入您想咨询的产品、价格或退换货问题…"
+        autocomplete="off"
+      />
+      <button type="submit" class="chat-send-btn" id="chat-send-btn">发送</button>
+    </form>
+  </aside>
+
+  <!-- 极简模态框：官方预订 -->
   <div class="modal-backdrop" id="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <button type="button" class="modal-close" id="modal-close" aria-label="关闭">&times;</button>
-
-      <!-- 预订视图 -->
       <div class="modal-view" id="view-order">
         <p class="modal-tag">AURA 4 · 官方直售</p>
-        <h3 id="modal-title">预订你的 AURA 4</h3>
-        <p class="modal-price">¥ 2,499 <span class="price-note">免运费 · 今晚送达</span></p>
+        <h3 id="modal-title">选购你的 AURA 4</h3>
+        <p class="modal-price">¥ 2,499 <span class="price-note">12 期免息 · 顺丰次日达</span></p>
         <form id="order-form" class="order-form">
+          <label>
+            <span>外观版本</span>
+            <input type="text" id="input-finish" value="温润陶瓷白 · 标准版" readonly />
+          </label>
           <label>
             <span>收件人称呼</span>
             <input type="text" id="input-name" placeholder="我们其实知道该怎么称呼你" autocomplete="off" />
@@ -504,40 +697,14 @@
             <span>收货地址</span>
             <input type="text" id="input-address" placeholder="无需填写，已自动定位至你的卧室" autocomplete="off" />
           </label>
-          <button type="submit" class="btn-primary full-width" id="submit-order-btn">确认预订</button>
+          <button type="submit" class="btn-primary full-width" id="submit-order-btn">确认下单</button>
         </form>
         <div class="order-result" id="order-result" hidden></div>
-      </div>
-
-      <!-- AI 实时客服视图 -->
-      <div class="modal-view" id="view-chat" hidden>
-        <div class="chat-header">
-          <span class="chat-avatar" id="chat-avatar"></span>
-          <div>
-            <h3 id="chat-title">AURA AI 实时客服</h3>
-            <p class="chat-status" id="chat-status">在线 · 7×24 智能解答产品与退换货问题</p>
-          </div>
-        </div>
-        <div class="chat-log" id="chat-log"></div>
-        <div class="chat-choices" id="chat-choices">
-          <button type="button" class="chat-chip" data-q="AURA 4 有什么核心功能？">产品核心功能</button>
-          <button type="button" class="chat-chip" data-q="支持七天无理由退换货吗？">退换货政策</button>
-          <button type="button" class="chat-chip" data-q="下单后多久发货？">发货与物流</button>
-        </div>
-        <form class="chat-input-form" id="chat-input-form">
-          <input
-            type="text"
-            id="chat-input"
-            placeholder="输入您想咨询的产品、价格或退换货问题…"
-            autocomplete="off"
-          />
-          <button type="submit" class="chat-send-btn" id="chat-send-btn">发送</button>
-        </form>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 隐藏彩蛋文档：《AURA 4 夜间安全守则》（动物园规则怪谈风） ==================== -->
+  <!-- ==================== 隐藏彩蛋文档：《AURA 4 夜间安全守则》（无小标题规则怪谈） ==================== -->
   <div class="rules-backdrop" id="rules-backdrop" hidden>
     <article class="rules-paper" role="dialog" aria-modal="true" aria-labelledby="rules-title">
       <button type="button" class="rules-close" id="rules-close" aria-label="关闭守则">&times;</button>

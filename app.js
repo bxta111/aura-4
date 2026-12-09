@@ -96,9 +96,15 @@
   const modalBackdrop = document.getElementById("modal-backdrop");
   const modalClose = document.getElementById("modal-close");
   const viewOrder = document.getElementById("view-order");
-  const viewChat = document.getElementById("view-chat");
   const orderForm = document.getElementById("order-form");
   const orderResult = document.getElementById("order-result");
+  const inputFinish = document.getElementById("input-finish");
+  const heroMedia = document.getElementById("hero-media");
+  const heroMediaCaption = document.getElementById("hero-media-caption");
+  const footerBuyLink = document.getElementById("footer-buy-link");
+
+  const chatDrawer = document.getElementById("chat-drawer");
+  const chatClose = document.getElementById("chat-close");
   const chatLog = document.getElementById("chat-log");
   const chatChoices = document.getElementById("chat-choices");
   const chatInputForm = document.getElementById("chat-input-form");
@@ -440,32 +446,36 @@
     }
   });
 
-  /* -------------------- 6. 预订弹窗 & 异常睡眠顾问 -------------------- */
-  function openModal(mode) {
+  /* -------------------- 6. 预订弹窗 & 右下角滑出式 AI 实时客服 -------------------- */
+  function openOrderModal() {
     modalBackdrop.hidden = false;
-    viewOrder.hidden = mode !== "order";
-    viewChat.hidden = mode !== "chat";
+    if (viewOrder) viewOrder.hidden = false;
+    orderResult.hidden = true;
+    if (state.isCorrupted) {
+      document.getElementById("modal-title").textContent = "你的 AURA 4 已在运行";
+      document.getElementById("submit-order-btn").textContent = "我知道了";
+    }
+  }
 
-    if (mode === "order") {
-      orderResult.hidden = true;
-      if (state.isCorrupted) {
-        document.getElementById("modal-title").textContent = "你的 AURA 4 已在运行";
-        document.getElementById("submit-order-btn").textContent = "我知道了";
-      }
-    } else if (mode === "chat" && !state.chatInitialized) {
+  function closeModal() {
+    modalBackdrop.hidden = true;
+  }
+
+  function toggleChatDrawer(forceState) {
+    if (!chatDrawer) return;
+    const willOpen = typeof forceState === "boolean" ? forceState : chatDrawer.hidden;
+    chatDrawer.hidden = !willOpen;
+
+    if (willOpen && !state.chatInitialized) {
       state.chatInitialized = true;
       appendChat(
         "bot",
         "您好，我是 AURA 智能客服。关于 AURA 4 的产品功能、售价、发货物流或退换货政策，您可以直接打字向我咨询。"
       );
     }
-    if (mode === "chat" && chatInput) {
-      setTimeout(() => chatInput.focus(), 100);
+    if (willOpen && chatInput) {
+      setTimeout(() => chatInput.focus(), 120);
     }
-  }
-
-  function closeModal() {
-    modalBackdrop.hidden = true;
   }
 
   function appendChat(role, text, extraClass = "") {
@@ -540,9 +550,16 @@
     }
   }
 
-  navOrderBtn.addEventListener("click", () => openModal("order"));
-  heroOrderBtn.addEventListener("click", () => openModal("order"));
-  consultantBtn.addEventListener("click", () => openModal("chat"));
+  navOrderBtn.addEventListener("click", openOrderModal);
+  heroOrderBtn.addEventListener("click", openOrderModal);
+  if (footerBuyLink) {
+    footerBuyLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      openOrderModal();
+    });
+  }
+  consultantBtn.addEventListener("click", () => toggleChatDrawer());
+  if (chatClose) chatClose.addEventListener("click", () => toggleChatDrawer(false));
   modalClose.addEventListener("click", closeModal);
   modalBackdrop.addEventListener("click", (e) => {
     if (e.target === modalBackdrop) closeModal();
@@ -550,9 +567,61 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!modalBackdrop.hidden) closeModal();
+      if (chatDrawer && !chatDrawer.hidden) toggleChatDrawer(false);
       if (rulesBackdrop && !rulesBackdrop.hidden) closeRulesModal();
     }
   });
+
+  /* -------------------- 6.2 配色选择器与评价“有用”点赞交互 -------------------- */
+  document.querySelectorAll(".finish-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".finish-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const finish = btn.dataset.finish;
+      const label = btn.dataset.label || "温润陶瓷白";
+      if (heroMedia) {
+        heroMedia.classList.toggle("finish-slate", finish === "slate");
+      }
+      if (heroMediaCaption) {
+        heroMediaCaption.textContent =
+          finish === "slate"
+            ? "图示外观：雾凇曜石灰 · 阳极氧化深灰铝底座 · 2700K 漫反射呼吸光环"
+            : "图示外观：温润陶瓷白 · 航空级拉丝香槟铝底座 · 2700K 漫反射呼吸光环";
+      }
+      if (inputFinish) {
+        inputFinish.value = `${label} · 标准版`;
+      }
+    });
+  });
+
+  document.querySelectorAll(".helpful-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("voted")) return;
+      const n = (parseInt(btn.dataset.count, 10) || 0) + 1;
+      btn.dataset.count = String(n);
+      btn.textContent = `已有用 (${n})`;
+      btn.classList.add("voted");
+    });
+  });
+
+  /* -------------------- 6.3 全站丝滑 Scroll Reveal 滚动微动效 -------------------- */
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+    revealEls.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  }
 
   /* -------------------- 6.5 隐藏彩蛋：《夜间安全守则》文档 -------------------- */
   function openRulesModal(e) {
@@ -744,6 +813,8 @@
     if (state.syncStarted) return;
     state.syncStarted = true;
     closeModal();
+    toggleChatDrawer(false);
+    closeRulesModal();
     body.classList.add("sync-locked");
     syncStage.hidden = false;
 
