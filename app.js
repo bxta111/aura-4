@@ -124,12 +124,9 @@
   // 终端接收用户协议 DOM
   const eulaBackdrop = document.getElementById("eula-backdrop");
   const eulaRedVeil = document.getElementById("eula-red-veil");
-  const refusalOverlay = document.getElementById("refusal-overlay");
+  const mechFaultLayer = document.getElementById("mech-fault-layer");
   const eulaCard = document.getElementById("eula-card");
-  const eulaTitle = document.getElementById("eula-title");
-  const eulaWarningBanner = document.getElementById("eula-warning-banner");
   const eulaScroll = document.getElementById("eula-scroll");
-  const eulaEndMark = document.getElementById("eula-end-mark");
   const eulaScrollHint = document.getElementById("eula-scroll-hint");
   const eulaActions = document.getElementById("eula-actions");
   const declineSlot = document.getElementById("decline-slot");
@@ -1057,6 +1054,20 @@
     eulaScroll.addEventListener("scroll", checkEulaBottom, { passive: true });
   }
 
+  function spawnMechBars(count) {
+    if (!mechFaultLayer) return;
+    mechFaultLayer.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const bar = document.createElement("div");
+      bar.className = "mech-bar";
+      bar.style.top = `${Math.random() * 94}%`;
+      bar.style.height = `${3 + Math.random() * 24}px`;
+      bar.style.transform = `translateX(${(Math.random() - 0.5) * 44}px)`;
+      bar.style.opacity = String(0.35 + Math.random() * 0.55);
+      mechFaultLayer.appendChild(bar);
+    }
+  }
+
   if (eulaDeclineBtn) {
     eulaDeclineBtn.addEventListener("click", () => {
       if (state.eulaRefusalCount > 0) return;
@@ -1066,42 +1077,48 @@
       eulaDeclineBtn.disabled = true;
       eulaDeclineBtn.setAttribute("aria-disabled", "true");
 
-      // 1. 爆发 2.6 秒窒息级心理压迫演出：重门落锁低频共振 + 全屏暗红残影 + 压屏大字「拒绝无效」+ 弹窗剧烈震颤
+      // 1. 纯机械卡顿故障演出（无任何明示恐吓文字）：断续机械卡死音效 + 窗口/背景高频水平错位撕裂
       if (window.auraSoundscape) {
         window.auraSoundscape.playRefusalPulse();
       }
-      document.title = "你不能拒绝。";
+      const prevTitle = document.title;
+      document.title = "AURA 4 — [ERR_0x0314]";
 
-      if (eulaRedVeil) eulaRedVeil.classList.add("active", "terror-peak");
-      if (refusalOverlay) refusalOverlay.hidden = false;
+      if (mechFaultLayer) mechFaultLayer.hidden = false;
+      if (eulaCard) eulaCard.classList.add("mech-jam");
       if (pageShell) pageShell.classList.add("stage-tear");
-      if (eulaCard) {
-        eulaCard.classList.remove("refusal-shock");
-        void eulaCard.offsetWidth;
-        eulaCard.classList.add("refusal-shock", "refusal-persisted");
-      }
 
-      // 2. 0.25s 后鲜血如粘稠液滴般彻底封死“不同意”按钮，正文结尾与标题同步异变
+      spawnMechBars(6);
+      const jamTimer = setInterval(() => {
+        spawnMechBars(4 + Math.floor(Math.random() * 5));
+        // 偶发 1 帧卡停，模拟老式机械/信号接触不良
+        if (eulaCard) {
+          eulaCard.style.opacity = Math.random() < 0.25 ? "0.78" : "1";
+        }
+      }, 110);
+
+      // 2. 0.45s 时在机械卡顿中，鲜血静默覆死“不同意”按钮并缓缓垂落血滴
       setTimeout(() => {
         if (declineSlot) declineSlot.classList.add("blood-sealed");
-        if (eulaTitle) eulaTitle.textContent = "拒绝无效 · 你只能同意";
-        if (eulaEndMark) {
-          eulaEndMark.textContent = "—— 卧室门已反锁 · 你没有其他选项 ——";
-          eulaEndMark.style.color = "#b93c3c";
-        }
-        if (eulaWarningBanner) {
-          eulaWarningBanner.hidden = false;
-          eulaWarningBanner.textContent = `终端 ${state.clientEnv} 拒绝权限已永久吊销。现在，按下「同意并接收」。`;
-        }
-      }, 240);
+        if (eulaRedVeil) eulaRedVeil.classList.add("active");
+      }, 450);
 
-      // 3. 2.2s 后压屏大字淡去，背景恢复压抑暗红阴影，右侧「同意并接收」在暗处呼吸微亮等待点击
+      // 3. 1.55s 后机械故障骤然停止，一切恢复冰冷死寂，只剩被鲜血封死的按钮与微亮的“同意并接收”
       setTimeout(() => {
-        if (refusalOverlay) refusalOverlay.hidden = true;
+        clearInterval(jamTimer);
+        if (mechFaultLayer) {
+          mechFaultLayer.innerHTML = "";
+          mechFaultLayer.hidden = true;
+        }
+        if (eulaCard) {
+          eulaCard.classList.remove("mech-jam");
+          eulaCard.style.opacity = "1";
+          eulaCard.classList.add("refusal-persisted");
+        }
         if (pageShell) pageShell.classList.remove("stage-tear");
-        if (eulaRedVeil) eulaRedVeil.classList.remove("terror-peak");
         if (eulaAcceptBtn) eulaAcceptBtn.classList.add("pulse-urge");
-      }, 2200);
+        document.title = prevTitle;
+      }, 1550);
     });
   }
 

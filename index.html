@@ -827,14 +827,8 @@
   <!-- ==================== 终端接收用户协议弹窗（滚到底部才显示同意/不同意） ==================== -->
   <div class="eula-backdrop" id="eula-backdrop" hidden>
     <div class="eula-red-veil" id="eula-red-veil" aria-hidden="true"></div>
-    <!-- 拒绝瞬间全屏压迫残影层 -->
-    <div class="refusal-overlay" id="refusal-overlay" hidden aria-hidden="true">
-      <div class="refusal-glitch-lines"></div>
-      <div class="refusal-stamp">
-        <span class="refusal-big">拒 绝 无 效</span>
-        <span class="refusal-small">你 没 有 选 择 权 · 卧 室 门 已 反 锁</span>
-      </div>
-    </div>
+    <!-- 机械故障信号失步切片层（无任何明示文字） -->
+    <div class="mech-fault-layer" id="mech-fault-layer" hidden aria-hidden="true"></div>
 
     <div class="eula-card" id="eula-card" role="dialog" aria-modal="true" aria-labelledby="eula-title">
       <header class="eula-header">

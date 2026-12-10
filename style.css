@@ -2829,80 +2829,54 @@ body.is-corrupted .chat-drawer {
   );
 }
 
-/* 拒绝瞬间全屏压迫残影与大字 */
-.refusal-overlay {
+/* 机械故障信号失步层（无文字，纯老式硬件卡顿、水平错位与扫描线干扰） */
+.mech-fault-layer {
   position: fixed;
   inset: 0;
   z-index: 1450;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(6, 2, 3, 0.62);
-  animation: refusalFlash 2.2s ease forwards;
-}
-
-.refusal-overlay[hidden] {
-  display: none !important;
-}
-
-.refusal-glitch-lines {
-  position: absolute;
-  inset: 0;
+  overflow: hidden;
   background:
     repeating-linear-gradient(
       0deg,
-      rgba(220, 38, 38, 0.14) 0px,
-      rgba(220, 38, 38, 0.14) 1px,
+      rgba(0, 0, 0, 0.34) 0px,
+      rgba(0, 0, 0, 0.34) 1px,
       transparent 1px,
-      transparent 4px
+      transparent 3px
     );
-  animation: linesJitter 0.14s steps(2, end) infinite;
 }
 
-.refusal-stamp {
-  position: relative;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  animation: stampSlam 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.mech-fault-layer[hidden] {
+  display: none !important;
 }
 
-.refusal-big {
-  font-size: clamp(2.4rem, 7vw, 4.4rem);
-  font-weight: 800;
-  letter-spacing: 0.28em;
-  color: #dc2626;
-  text-shadow:
-    -3px 0 rgba(255, 40, 40, 0.75),
-    3px 0 rgba(56, 189, 248, 0.35),
-    0 0 42px rgba(185, 28, 28, 0.9);
+.mech-bar {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(20, 22, 24, 0.85) 35%,
+    rgba(220, 38, 38, 0.16) 62%,
+    rgba(0, 0, 0, 0.72)
+  );
+  backdrop-filter: contrast(2.2) saturate(0.2);
 }
 
-.refusal-small {
-  font-family: var(--font-mono);
-  font-size: 0.92rem;
-  letter-spacing: 0.22em;
-  color: #fca5a5;
+/* 协议框机械卡顿失步动画 */
+.eula-card.mech-jam {
+  animation: mechCardJam 0.18s steps(2, end) infinite;
+  text-shadow: -2px 0 rgba(220, 38, 38, 0.45), 2px 0 rgba(148, 163, 184, 0.35);
+  filter: contrast(1.25) saturate(0.5);
 }
 
-@keyframes stampSlam {
-  from { transform: scale(1.26); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
-}
-
-@keyframes refusalFlash {
-  0%   { opacity: 0; }
-  8%   { opacity: 1; }
-  74%  { opacity: 0.94; }
-  100% { opacity: 0; }
-}
-
-@keyframes linesJitter {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(2px); }
-  100% { transform: translateY(-1px); }
+@keyframes mechCardJam {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-7px, 2px) skewX(-1.4deg); }
+  50%  { transform: translate(6px, -3px) skewX(1.2deg); }
+  75%  { transform: translate(-4px, 1px) skewX(-0.6deg); }
+  100% { transform: translate(3px, -1px) skewX(0.4deg); }
 }
 
 .eula-card {
