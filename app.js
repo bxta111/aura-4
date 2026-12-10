@@ -66,7 +66,7 @@
     const params = new URLSearchParams(window.location.search);
     if (params.get("night") === "1" || window.location.hash === "#night") return true;
     const h = new Date().getHours();
-    return h >= 23 || h < 5;
+    return h >= 22 || h < 5;
   }
 
   state.isLateNight = checkIsLateNight();
@@ -83,8 +83,12 @@
           promoBar.innerHTML =
             "<span>2026 冬季礼遇：官方直售 AURA 4 享 12 期免息分期，顺丰次日达并附赠 30 天居家试睡服务。</span>";
         }
-        if (prevVisitCount === 0 && !state.isCorrupted && heroEyebrow) {
-          heroEyebrow.textContent = "全新第四代 · 非接触式毫米波睡眠与声学伴侣";
+        if (!state.isCorrupted) {
+          if (prevVisitCount === 0 && heroEyebrow) {
+            heroEyebrow.textContent = "全新第四代 · 非接触式毫米波睡眠与声学伴侣";
+          }
+          if (heroTitle) heroTitle.innerHTML = "整夜静谧，<br />从此触手可及。";
+          if (navOrderBtn) navOrderBtn.textContent = "立即选购";
         }
       }
     }
@@ -223,13 +227,21 @@
     const hm = getFormattedTime(false);
     if (promoBar) {
       const msg =
-        h >= 2 && h < 5
+        h >= 1 && h < 5
           ? `现在已经是凌晨 ${hm}。这个时候，卧室里不该还有屏幕亮着。`
           : `现在已经是深夜 ${hm}，请尽快关闭房间主灯并躺下。`;
       promoBar.innerHTML = `<span>${msg}</span>`;
     }
-    if (prevVisitCount === 0 && !state.isCorrupted && heroEyebrow) {
-      heroEyebrow.textContent = "深夜模式 · 正在适配你的卧室环境";
+    if (!state.isCorrupted) {
+      if (prevVisitCount === 0 && heroEyebrow) {
+        heroEyebrow.textContent = "深夜模式 · 正在适配你的卧室环境";
+      }
+      if (heroTitle) {
+        heroTitle.innerHTML = "夜深了，<br />准备熄灯了吗？";
+      }
+      if (navOrderBtn) {
+        navOrderBtn.textContent = "今晚送达";
+      }
     }
   }
   updateLateNightUI();

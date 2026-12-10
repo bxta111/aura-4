@@ -41,27 +41,47 @@ body {
   transition: background-color 0.8s ease, color 0.8s ease;
 }
 
-/* 现实深夜时间联动（23:00 - 05:00）：全站光影微沉降，像熄了灯的卧室 */
+/* 现实深夜时间联动（22:00 - 05:00）：明显的熄灯冷暗夜色氛围 */
 body.late-night .promo-bar {
-  background: #0d0e10;
-  color: rgba(215, 200, 200, 0.82);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: #0a0b0d;
+  color: rgba(226, 198, 198, 0.88);
+  border-bottom: 1px solid rgba(185, 28, 28, 0.25);
+}
+
+body.late-night .site-nav {
+  background: rgba(218, 221, 217, 0.86);
+  border-bottom-color: rgba(0, 0, 0, 0.1);
+}
+
+body.late-night.dark-zone .site-nav {
+  background: rgba(14, 15, 17, 0.88);
 }
 
 body.late-night .hero {
-  background: linear-gradient(180deg, #f0f1ef 0%, #e5e7e4 100%);
+  background: linear-gradient(180deg, #dde0dc 0%, #cfd3ce 100%);
+}
+
+body.late-night .hero-title {
+  background: linear-gradient(180deg, #161718 0%, #3a3d40 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
 body.late-night .hero-media img {
-  filter: brightness(0.84) contrast(1.06) saturate(0.85);
+  filter: brightness(0.72) contrast(1.16) saturate(0.74);
 }
 
 body.late-night .hero-media.finish-slate img {
-  filter: brightness(0.68) contrast(1.14) saturate(0.24) hue-rotate(190deg);
+  filter: brightness(0.58) contrast(1.22) saturate(0.22) hue-rotate(190deg);
 }
 
-body.late-night .craft-section {
-  background: #eff0ee;
+body.late-night .craft-section,
+body.late-night .features-section {
+  background: #d8dcd7;
+}
+
+body.late-night .vignette-overlay {
+  opacity: max(0.32, calc(var(--dread) * 0.85));
 }
 
 body.is-corrupted .page-shell {
