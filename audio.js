@@ -262,7 +262,7 @@ class AuraSoundscape {
 
     this.glitchGain = this.ctx.createGain();
     this.glitchGain.gain.setValueAtTime(0.0001, now);
-    this.glitchGain.gain.linearRampToValueAtTime(0.11, now + 1.4);
+    this.glitchGain.gain.linearRampToValueAtTime(0.06, now + 0.9);
     this.glitchGain.connect(this.ctx.destination);
 
     // 1. 老式电视无信号雪花底噪（经带通滤波，柔和不刺耳）
@@ -302,10 +302,10 @@ class AuraSoundscape {
       if (!this.ctx || this.mode !== "glitch") return;
       if (Math.random() < 0.35) {
         const t = this.ctx.currentTime;
-        this.glitchGain.gain.setValueAtTime(0.015, t);
-        this.glitchGain.gain.setValueAtTime(0.11, t + 0.09);
+        this.glitchGain.gain.setValueAtTime(0.01, t);
+        this.glitchGain.gain.setValueAtTime(0.06, t + 0.08);
       }
-    }, 1100);
+    }, 900);
   }
 
   /**

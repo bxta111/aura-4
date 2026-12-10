@@ -1614,21 +1614,20 @@ body.is-corrupted .chat-send-btn {
   opacity: 0.04 !important;
 }
 
-/* 老式模拟电视雪花画布 */
+/* 极细微柔和的模拟底噪画布（克制不浓厚、无粗大像素块） */
 .static-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 1501;
-  opacity: 0.28;
-  image-rendering: pixelated;
+  opacity: 0.08;
   pointer-events: none;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.9s ease;
 }
 
 .sync-stage.phase-2 .static-canvas {
-  opacity: 0.56;
+  opacity: 0.17;
 }
 
 .sync-stage.phase-3 .static-canvas {

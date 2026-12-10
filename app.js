@@ -809,8 +809,9 @@
   function startStaticCanvas() {
     if (!staticCanvas) return () => {};
     const ctx = staticCanvas.getContext("2d");
-    const cw = 260;
-    const ch = 150;
+    // 更高分辨率细颗粒 + 低对比度，模拟真实暗光微弱信号底噪而非粗大雪花块
+    const cw = 640;
+    const ch = 360;
     staticCanvas.width = cw;
     staticCanvas.height = ch;
     const img = ctx.createImageData(cw, ch);
@@ -820,19 +821,18 @@
 
     function render(ts) {
       if (!running) return;
-      // 约 18fps 的真实老式模拟显像管雪花刷新率
-      if (ts - lastDraw >= 55) {
+      if (ts - lastDraw >= 65) {
         lastDraw = ts;
-        const bandY = Math.random() < 0.25 ? Math.floor(Math.random() * ch) : -10;
+        const thinLineY = Math.random() < 0.18 ? Math.floor(Math.random() * ch) : -10;
         for (let y = 0; y < ch; y++) {
-          const inBand = Math.abs(y - bandY) < 4;
+          const onLine = y === thinLineY || y === thinLineY + 1;
           for (let x = 0; x < cw; x++) {
             const idx = (y * cw + x) * 4;
-            let v = Math.random() * 145 + 15;
-            if (inBand) v = Math.min(255, v + 65);
+            let v = 35 + Math.random() * 85;
+            if (onLine) v = Math.min(255, v + 55);
             data[idx] = v;
             data[idx + 1] = v;
-            data[idx + 2] = v + 4;
+            data[idx + 2] = v + 3;
             data[idx + 3] = 255;
           }
         }
@@ -964,7 +964,7 @@
 
     const stopStatic = startStaticCanvas();
 
-    // 阶段 1（0s - 8s）：原网页褪色、轻微信号失步、零星缺字，细密雪花缓缓渗入
+    // 阶段 1（0s - 4s）：原网页克制褪色、轻微行漂移与零星缺字
     const textTargets = Array.from(
       pageShell.querySelectorAll("h1, h2, h3, p, summary, dt, dd")
     ).filter((el) => el.childElementCount === 0 && el.textContent.trim().length > 2);
@@ -972,44 +972,44 @@
     pageShell.classList.add("stage-tear");
     document.title = "CH-04 // 信号微弱";
 
-    let glitchIntensity = 0.05;
+    let glitchIntensity = 0.06;
     const textCorruptInterval = setInterval(() => {
-      glitchIntensity = Math.min(0.4, glitchIntensity + 0.025);
+      glitchIntensity = Math.min(0.35, glitchIntensity + 0.03);
       for (let i = 0; i < 4; i++) {
         const el = textTargets[Math.floor(Math.random() * textTargets.length)];
         if (el) el.textContent = corruptString(el.textContent, glitchIntensity);
       }
-    }, 520);
+    }, 420);
 
-    // 偶发 0.14s 模拟信号黑屏断续
+    // 偶发 0.12s 模拟信号黑屏断续
     const blackoutInterval = setInterval(() => {
-      if (Math.random() < 0.32) {
+      if (Math.random() < 0.28) {
         syncStage.classList.add("signal-blackout");
-        setTimeout(() => syncStage.classList.remove("signal-blackout"), 140);
+        setTimeout(() => syncStage.classList.remove("signal-blackout"), 120);
       }
-    }, 1700);
+    }, 1500);
 
     setTimeout(() => {
       pageShell.classList.add("stage-tear-heavy");
-    }, 4500);
+    }, 2200);
 
-    // 阶段 2（8s - 20s）：切入低亮度模拟雪花屏，穿插极其克制的单行冷白插播字
+    // 阶段 2（4s - 10s）：暗沉细颗粒微弱底噪接管，穿插极简单行白字
     setTimeout(() => {
       syncStage.classList.add("phase-2");
       if (osdLabel) osdLabel.textContent = "AV-IN // 无信号";
       document.title = "无信号";
       setStaticCaption("正在断开外部页面");
-    }, 8000);
+    }, 4000);
 
     setTimeout(() => {
       setStaticCaption("卧室已静默");
-    }, 12200);
+    }, 6200);
 
     setTimeout(() => {
       setStaticCaption("请保持屏幕常亮");
-    }, 16200);
+    }, 8200);
 
-    // 阶段 3（20.5s - 26s）：雪花与底噪骤然切断归于死寂 -> 纯白淡入晚安模式
+    // 阶段 3（10s - 12.6s）：骤然切断归于死寂 -> 纯白淡入晚安模式
     setTimeout(() => {
       clearInterval(textCorruptInterval);
       clearInterval(blackoutInterval);
@@ -1026,19 +1026,19 @@
 
       setTimeout(() => {
         syncCalmMessage.hidden = false;
-      }, 650);
-    }, 20500);
+      }, 320);
+    }, 10000);
 
     setTimeout(() => {
       whiteoutVeil.classList.add("active");
       if (window.auraSoundscape) {
         window.auraSoundscape.startGoodnightAmbient();
       }
-    }, 23200);
+    }, 11300);
 
     setTimeout(() => {
       startGoodnightMode();
-    }, 25800);
+    }, 12600);
   }
 
   /* -------------------- 7.5 终端接收用户协议：滑到底部解锁 + 拒绝心理恐怖演出 -------------------- */
