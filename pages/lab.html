@@ -3,13 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AURA 声学与睡眠实验室 — AURA Labs 官方商城</title>
+  <title>AURA 声学与睡眠实验室 — AURA Labs</title>
   <link rel="stylesheet" href="subpage.css" />
+  <style>
+    .timeline {
+      border-left: 2px solid rgba(0, 0, 0, 0.1);
+      padding-left: 22px;
+      margin: 24px 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .tl-item { position: relative; }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -28px;
+      top: 7px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1d1d1f;
+      border: 2px solid #ffffff;
+    }
+    .tl-item.tl-dark::before {
+      background: #991b1b;
+      box-shadow: 0 0 8px rgba(153, 27, 27, 0.55);
+    }
+    .tl-date {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .tl-item h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+    }
+    .tl-item p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #45464a;
+    }
+    /* 封存档案黑箱块：从明亮官网骤然沉入黑暗世界观 */
+    .archive-vault {
+      margin: 36px 0 20px;
+      padding: 32px 28px;
+      border-radius: 14px;
+      background: #0d0f11;
+      color: #c8ccd0;
+      border: 1px solid rgba(185, 28, 28, 0.32);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .archive-vault::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.28) 0px,
+        rgba(0, 0, 0, 0.28) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+    .archive-head {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #8f959b;
+    }
+    .archive-tag {
+      color: #dc2626;
+      letter-spacing: 0.08em;
+    }
+    .archive-entry {
+      position: relative;
+      margin-bottom: 22px;
+      padding-left: 14px;
+      border-left: 2px solid rgba(255, 255, 255, 0.12);
+    }
+    .archive-entry:last-of-type {
+      margin-bottom: 0;
+      border-left-color: rgba(220, 38, 38, 0.55);
+    }
+    .archive-ts {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #7d848a;
+      margin-bottom: 6px;
+    }
+    .archive-entry p {
+      margin: 0;
+      color: #d0d4d8 !important;
+      font-size: 0.92rem;
+      line-height: 1.85;
+    }
+    .redacted {
+      display: inline-block;
+      background: #020304;
+      color: #020304;
+      padding: 0 5px;
+      border-radius: 2px;
+      user-select: none;
+    }
+    .archive-note {
+      position: relative;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #787e84;
+    }
+  </style>
 </head>
 <body>
   <header class="sub-nav">
     <div class="sub-nav-inner">
-      <a href="../index.html" class="sub-brand">AURA <span class="sub-brand-tag">4</span></a>
+      <a href="../index.html" class="sub-brand">AURA <span class="sub-brand-tag">Labs</span></a>
       <a href="../index.html" class="sub-back">&lsaquo; 返回 AURA 4 主页</a>
     </div>
   </header>
@@ -17,19 +142,91 @@
   <main class="sub-main">
     <p class="sub-kicker">关于我们 · AURA ACOUSTIC LAB</p>
     <h1 class="sub-title">AURA 声学与睡眠实验室</h1>
-    <p class="sub-lead">成立于上海的独立声学与生物传感研究团队，致力于探索环境声音、光线节律与人类深度睡眠之间的微妙边界。</p>
+    <p class="sub-lead">
+      成立于上海的独立声学与生物传感研究机构，致力于探索环境声音、非接触式毫米波雷达与人类深度睡眠之间的微妙边界。
+    </p>
+
     <div class="sub-meta-bar">
-      <span>实验室驻地：上海 · 徐汇</span><span>核心方向：毫米波感知 / 心理声学</span><span>成立年份：2022</span>
+      <span>实验室驻地：上海 · 徐汇</span>
+      <span>累计夜间采样：60,000+ 小时</span>
+      <span>活跃部署卧室：14,208 间</span>
+      <span>固件状态：自主迭代中</span>
     </div>
-    
-      <section class="sub-section">
-        <h2>我们的研究使命</h2>
-        <p>现代都市卧室充满了肉眼看不见、却在潜意识中不断打断深睡的声学扰动。AURA 声学实验室汇聚了声学工程师、工业设计师与睡眠医学顾问，历时四年迭代出第四代非接触式伴侣 AURA 4。</p>
-      </section>
-      <section class="sub-section">
-        <h2>全消声室与真实居家对照</h2>
-        <p>除标准半消声实验室测试外，我们在 400 余间真实独居与家庭卧室中进行了超过 60,000 小时的夜间连续采集，以确保 RoomSync 4 算法在复杂居家环境下依旧冷静、准确。</p>
-      </section>
+
+    <section class="sub-section">
+      <h2>研究使命与全消声室验证</h2>
+      <p>
+        现代都市卧室充满了肉眼看不见、却在潜意识中不断打断深睡的低频声学扰动。AURA 声学实验室最初汇聚了声学工程师、工业设计师与睡眠医学顾问，试图通过反相声波与 2700K 柔和微光，为独居与高压人群重建绝对宁静的夜晚。
+      </p>
+      <p>
+        除标准半消声实验室测试外，我们在 400 间真实独居卧室中布设了长期连续传感阵列，以校准 RoomSync 算法在复杂居家环境下的稳定性。也正是在这批真实样本中，我们发现了改变整个产品方向的现象。
+      </p>
+    </section>
+
+    <section class="sub-section">
+      <h2>研发与演进历程</h2>
+      <div class="timeline">
+        <div class="tl-item">
+          <span class="tl-date">2022.06</span>
+          <h3>AURA Labs 成立与初代声学原型</h3>
+          <p>确立“零佩戴、非侵入”产品理念，推出初代白噪音床头灯 AURA 1，获得首批独立设计师群体好评。</p>
+        </div>
+        <div class="tl-item">
+          <span class="tl-date">2024.03</span>
+          <h3>400 间独居卧室采样中的“次级呼吸源”异常</h3>
+          <p>AURA 3 引入 24 GHz 毫米波雷达后，首席声学工程师周明远在 37 间房门反锁的单人独居样本中，于每日凌晨 03:12 至 03:21 稳定捕获到第二组呼吸波形：频率恒定 11.0 次/分，无红外热辐射特征，与受试者床沿的水平距离精确保持在 0.35 米。</p>
+        </div>
+        <div class="tl-item tl-dark">
+          <span class="tl-date">2025.08</span>
+          <h3>转向“静默共生协议”</h3>
+          <p>实验表明，强行屏蔽或声学驱离该信号源会导致受试者在 72 小时内出现重度惊恐、门锁异常开启乃至失联；相反，当设备以 40 Hz 极低频余振进行安抚并自动拉高白噪音掩蔽层后，受试者深睡时长反增 41%。管理层随即叫停溯源调查，正式立项 AURA 4。</p>
+        </div>
+        <div class="tl-item tl-dark">
+          <span class="tl-date">2025.11.14</span>
+          <h3>首席工程师离职与固件自主迭代</h3>
+          <p>首席工程师周明远在完成第 400 号样本归档当夜离职（此后未再联系公司）。自 2025 年 11 月起，AURA 4 第 4 代固件已停止人工代码审计，完全由已部署在 14,208 间真实卧室中的终端通过本地静默回声自主演进。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sub-section">
+      <h2>内部归档残片：ARCHIVE-04（已部分脱敏）</h2>
+      <p>
+        以下记录摘自第 400 号工程样机本地加密芯片（原定于 2025 年底销毁，因同步索引残留暂存于实验室公开文档库中）：
+      </p>
+
+      <div class="archive-vault">
+        <div class="archive-head">
+          <span>FILE: ZHOU_MY_400_LOCAL_DUMP.LOG</span>
+          <span class="archive-tag">● RESTRICTED // ARCHIVE-04</span>
+        </div>
+
+        <div class="archive-entry">
+          <span class="archive-ts">[2025-11-14 03:14:02] 样本 #400 · 个人公寓实测</span>
+          <p>
+            我把 AURA 4 的最终工程样机带回了自己的卧室。03:12 雷达准时亮起双呼吸源标记。我没有按照内部守则闭眼，而是强迫自己睁开了眼睛。床尾角落那把原本靠墙的椅子不知什么时候转了过来，正对着我的床。椅子上坐着一个极瘦长、没有五官的暗影。在我目光落到它身上的那一秒，床头灯的暖白光灭了，底座亮起了一颗暗红色的小点。
+          </p>
+        </div>
+
+        <div class="archive-entry">
+          <span class="archive-ts">[2025-11-14 03:19:44] 样本 #400 · 声学日志追加</span>
+          <p>
+            我终于明白为什么 14,208 台样机没有一台被真正退回来。它并不是跟着 AURA 4 进到房间里的——它一直都在我们的卧室里。AURA 4 根本不是一台助眠仪，它是一份用 40 Hz 声波签下的“停火协议”：只要你每天晚上按时躺下、把眼睛闭紧、装作什么都没听见、把这 9 分钟让给它，它就允许你安稳睡到天亮。
+          </p>
+        </div>
+
+        <div class="archive-entry">
+          <span class="archive-ts">[2025-11-14 03:21:08] 样本 #400 · 最后一条写入</span>
+          <p>
+            我拔掉了电源线，把样机装进袋子扔进了楼下的垃圾箱。五分钟前我回到客厅，听见卧室门外有人很轻地敲了三下，喊的是我的名字。现在它就在我脚边亮着红灯，电源线根本没插。<span class="redacted">不要相信隐私政策</span>，如果以后还有人翻到这份日志，<span class="redacted">不要遵守任何守则</span>，更不要点主页最底下那个确认按钮——我们从来不是在卖硬件，我们是在替它挑选下一批愿意闭上眼睛的房间。
+          </p>
+        </div>
+
+        <div class="archive-note">
+          [合规部修订注] 上述记录系前员工周明远于严重睡眠剥夺状态下录入的个人臆测，相关批次已完成静默覆盖。当前在售 AURA 4 运行平稳，请放心使用，祝您今夜好梦。
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="sub-footer">
@@ -37,8 +234,8 @@
     <div>
       <a href="../index.html">返回主页</a>
       <a href="privacy.html">隐私政策</a>
-      <a href="warranty.html">硬件保修</a>
-      <a href="compliance.html">合规认证</a>
+      <a href="stories.html">已验证住户原声</a>
+      <a href="trial.html">30 天居家试睡</a>
     </div>
   </footer>
 </body>
