@@ -2029,6 +2029,22 @@ body.is-corrupted .chat-send-btn {
   color: #3a3c3f;
 }
 
+#gn-exit-btn {
+  padding: 7px 18px;
+  font-size: 0.88rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  color: #4f5257;
+  background: rgba(255, 255, 255, 0.72);
+  transition: all 0.25s ease;
+}
+
+#gn-exit-btn:hover {
+  border-color: rgba(0, 0, 0, 0.32);
+  color: #1f2022;
+  background: #ffffff;
+}
+
 /* ---------- 临床呼吸监测图（双呼吸波纹卡片） ---------- */
 .telemetry-card {
   background: #fafafa;

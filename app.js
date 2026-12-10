@@ -852,9 +852,20 @@
 
     body.classList.add("goodnight-active");
     syncStage.hidden = true;
-    pageShell.hidden = true;
+    // 彻底移除原产品页 DOM，确保无法通过任何方式退回原产品页
+    if (pageShell && pageShell.parentNode) {
+      pageShell.parentNode.removeChild(pageShell);
+    }
     goodnightView.hidden = false;
     document.title = "AURA 4 · 晚安模式";
+
+    // 若用户点击浏览器物理回退按钮，穿透所有同页锚点历史直接退出整个网页，绝不退回原产品页
+    const forceExitOnBack = () => {
+      if (!state.inGoodnight) return;
+      window.history.back();
+    };
+    window.addEventListener("popstate", forceExitOnBack);
+    window.addEventListener("hashchange", forceExitOnBack);
 
     requestAnimationFrame(() => {
       goodnightView.classList.add("visible");
@@ -1144,13 +1155,18 @@
     }
   });
 
+  const EXIT_DENIALS = [
+    { whisper: "你暂时无法离开卧室。", btn: "退出晚安模式" },
+    { whisper: "房门已经从外侧反锁了。", btn: "尝试退出" },
+    { whisper: "不必再点了，外面很黑，留在这里更安全。", btn: "留在这里" },
+    { whisper: "一切都已经安排妥当。晚安。", btn: "晚安。" },
+  ];
+
   gnExitBtn.addEventListener("click", () => {
+    const idx = Math.min(state.exitAttempts, EXIT_DENIALS.length - 1);
+    const step = EXIT_DENIALS[idx];
     state.exitAttempts += 1;
-    if (state.exitAttempts === 1) {
-      gnWhisper.textContent = "你暂时无法离开卧室。（再次点击返回产品页）";
-      gnExitBtn.textContent = "仍然坚持离开";
-    } else {
-      window.location.reload();
-    }
+    gnWhisper.textContent = step.whisper;
+    gnExitBtn.textContent = step.btn;
   });
 })();
