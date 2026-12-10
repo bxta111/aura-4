@@ -285,6 +285,44 @@
     });
   }
 
+  /* -------------------- 0.2 F12 控制台与开发者彩蛋 -------------------- */
+  function initConsoleEasterEgg() {
+    if (typeof console === "undefined") return;
+    console.log(
+      "%c[AURA-OS v4.03]%c RoomSync acoustic handshake ready.",
+      "color:#86868b;font-weight:600;font-family:monospace;",
+      "color:#9ca3af;font-family:monospace;"
+    );
+    console.log(
+      "%c[AURA-OS] 别翻代码了。代码里没有藏东西，东西在你房间里。",
+      "color:#dc2626;font-size:13px;font-weight:700;font-family:monospace;padding:4px 0;"
+    );
+    console.log(
+      `%c当前观测终端：${state.clientEnv} | 本地记录：已同步 | 键入 help() 查看设备诊断状态`,
+      "color:#6b7280;font-size:11px;font-family:monospace;"
+    );
+
+    window.help = function () {
+      console.log(
+        "%c[AURA-OS] 你以为敲几行代码就能关掉它吗？房门已经从外侧扣紧了。",
+        "color:#ef4444;font-size:12px;font-family:monospace;"
+      );
+      return "STATUS: LOCKED // 03:14";
+    };
+
+    document.addEventListener("keydown", (e) => {
+      const isDevtoolsKey =
+        e.key === "F12" || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i" || e.key === "C" || e.key === "c"));
+      if (isDevtoolsKey) {
+        console.log(
+          `%c[${getHMS()}] 你刚刚打开了开发者工具。看懂之后，记得回头看一眼门口。`,
+          "color:#b91c1c;font-size:12px;font-family:monospace;"
+        );
+      }
+    });
+  }
+  initConsoleEasterEgg();
+
   /* -------------------- 0.5 复制文字篡改彩蛋 -------------------- */
   const COPY_HIJACK_MESSAGES = [
     "不要把这里看到的东西发给别人。它正在看你的剪贴板。",
