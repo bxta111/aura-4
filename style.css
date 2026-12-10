@@ -881,7 +881,14 @@ body.dark-zone .glitch-word.is-glitched {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   opacity: 0.94;
+  transform: scale(1);
+  transform-origin: 48% 58%;
+  transition: transform 2.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.surveillance-frame.zoom-1 img { transform: scale(1.045); }
+.surveillance-frame.zoom-2 img { transform: scale(1.095); }
+.surveillance-frame.zoom-3 img { transform: scale(1.145); }
 
 .surveillance-hud {
   position: absolute;

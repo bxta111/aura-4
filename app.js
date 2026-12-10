@@ -60,6 +60,10 @@
     eulaRefusalCount: 0,
     currentFinish: "ceramic",
     isLateNight: false,
+    lastActivityTs: Date.now(),
+    monitorStillSec: 0,
+    monitorZoomStage: 0,
+    idleChatTriggered: false,
   };
 
   function checkIsLateNight() {
@@ -126,6 +130,7 @@
   const corruptionHint = document.getElementById("corruption-hint");
 
   const liveClock = document.getElementById("live-clock");
+  const surveillanceFrame = document.querySelector(".surveillance-frame");
   const surveillanceEnv = document.getElementById("surveillance-env");
   const surveillanceDwell = document.getElementById("surveillance-dwell");
   const reviewDeviceTag = document.getElementById("review-device-tag");
@@ -417,9 +422,67 @@
     }
   }
 
+  /* -------------------- 1.6 静默凝视陷阱（监控图3秒三段放大 + 后半段7秒无操作AI主动滑出） -------------------- */
+  function markUserActive() {
+    state.lastActivityTs = Date.now();
+    state.monitorStillSec = 0;
+  }
+  ["mousemove", "mousedown", "keydown", "touchstart", "wheel"].forEach((evt) => {
+    window.addEventListener(evt, markUserActive, { passive: true });
+  });
+
+  function checkStillnessTraps() {
+    if (state.syncStarted || state.inGoodnight) return;
+    if (eulaBackdrop && !eulaBackdrop.hidden) return;
+    if (modalBackdrop && !modalBackdrop.hidden) return;
+
+    const idleSec = (Date.now() - state.lastActivityTs) / 1000;
+
+    // 1. 深夜监控图凝视放大：每静止 3 秒放大 4.5%~5%，最多 3 次
+    if (surveillanceFrame && state.monitorZoomStage < 3) {
+      const rect = surveillanceFrame.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight * 0.78 && rect.bottom > window.innerHeight * 0.22;
+      if (inView && idleSec >= 1) {
+        state.monitorStillSec += 1;
+        if (state.monitorStillSec >= 3) {
+          state.monitorStillSec = 0;
+          state.monitorZoomStage += 1;
+          surveillanceFrame.classList.add(`zoom-${state.monitorZoomStage}`);
+          if (surveillanceEnv) {
+            const labels = [
+              "",
+              "目标静止 · 已切换近场聚焦 (1.05×)",
+              "目标静止 · 近场锁定 (1.10×)",
+              "目标静止 · 已抵近床沿 (1.15×)",
+            ];
+            surveillanceEnv.textContent = labels[state.monitorZoomStage];
+          }
+        }
+      } else {
+        state.monitorStillSec = 0;
+      }
+    }
+
+    // 2. 页面后半段连续 7 秒无任何操作：右下角 AI 实时客服无声主动滑出
+    if (!state.idleChatTriggered && idleSec >= 7 && state.maxScrollRatio >= 0.52) {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (scrollTop / maxScroll >= 0.48) {
+        state.idleChatTriggered = true;
+        if (chatDrawer && chatDrawer.hidden) {
+          toggleChatDrawer(true);
+        }
+        if (chatAvatar) chatAvatar.classList.add("eerie-eye");
+        if (chatStatus) chatStatus.textContent = "在线 · 检测到访客静止";
+        appendChat("bot", "你刚才停住了。你在看身后吗？", "eerie");
+      }
+    }
+  }
+
   function updateLiveTelemetry() {
     sampleActiveSection();
     checkFaqDwell();
+    checkStillnessTraps();
     const sec = getDwellSeconds();
     if (liveClock) liveClock.textContent = getFormattedTime(true);
     if (surveillanceDwell) surveillanceDwell.textContent = `当前连接会话持续：${sec} 秒`;
