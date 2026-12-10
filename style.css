@@ -774,11 +774,42 @@ body.dark-zone .glitch-word.is-glitched {
 }
 
 .misplaced-img-wrap {
+  position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: #1a1715;
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.14);
   transform: rotate(-0.35deg);
+}
+
+/* 走廊尽头半开漆黑门缝深处的余光异变（静止4秒缓慢浮现，一动瞬间消失） */
+.corridor-door-anomaly {
+  position: absolute;
+  left: 52.6%;
+  top: 29%;
+  width: 2.8%;
+  height: 36%;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 46% 34%, rgba(220, 48, 48, 0.62) 0%, rgba(120, 12, 12, 0.25) 18%, transparent 45%),
+    linear-gradient(180deg, rgba(2, 2, 3, 0.92), rgba(5, 3, 4, 0.85));
+  filter: blur(1.4px);
+  transform: scaleX(0.6);
+  transform-origin: right center;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.misplaced-img-wrap.door-watching .corridor-door-anomaly {
+  opacity: 0.92;
+  transform: scaleX(1.35);
+  transition: opacity 2.6s ease, transform 2.8s ease;
+}
+
+/* 向上逃离被阻滞回拉时的 0.45s 画面微沉感 */
+body.pullback-dim .page-shell {
+  filter: brightness(0.84) contrast(1.08);
+  transition: filter 0.16s ease;
 }
 
 .misplaced-img-wrap img {

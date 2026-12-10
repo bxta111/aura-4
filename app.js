@@ -63,7 +63,14 @@
     lastActivityTs: Date.now(),
     monitorStillSec: 0,
     monitorZoomStage: 0,
+    corridorStillSec: 0,
     idleChatTriggered: false,
+    escapePullbackTriggered: false,
+    selectionTrapTriggered: false,
+    faviconIsRed: false,
+    lastScrollY: 0,
+    upwardBurstPx: 0,
+    upwardBurstTs: 0,
   };
 
   function checkIsLateNight() {
@@ -130,6 +137,8 @@
   const corruptionHint = document.getElementById("corruption-hint");
 
   const liveClock = document.getElementById("live-clock");
+  const dynamicFavicon = document.getElementById("dynamic-favicon");
+  const corridorWrap = document.getElementById("corridor-wrap");
   const surveillanceFrame = document.querySelector(".surveillance-frame");
   const surveillanceEnv = document.getElementById("surveillance-env");
   const surveillanceDwell = document.getElementById("surveillance-dwell");
@@ -422,14 +431,120 @@
     }
   }
 
-  /* -------------------- 1.6 静默凝视陷阱（监控图3秒三段放大 + 后半段7秒无操作AI主动滑出） -------------------- */
+  /* -------------------- 1.6 静默凝视陷阱组（监控放大、门缝异变、余光篡改、Favicon暗红、向上阻滞、划词感知） -------------------- */
+  const FAVICON_RED =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0c0e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23991b1b' fill-opacity='0.45'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23dc2626'/%3E%3C/svg%3E";
+
+  function setRedFavicon() {
+    if (state.faviconIsRed || !dynamicFavicon) return;
+    state.faviconIsRed = true;
+    dynamicFavicon.setAttribute("href", FAVICON_RED);
+  }
+
+  if (state.isLateNight || prevVisitCount >= 1) {
+    setRedFavicon();
+  }
+
   function markUserActive() {
     state.lastActivityTs = Date.now();
     state.monitorStillSec = 0;
+    state.corridorStillSec = 0;
+    // 一旦移动鼠标/触屏/滚动，走廊门缝异变瞬间消退恢复原样，让人怀疑眼花
+    if (corridorWrap && corridorWrap.classList.contains("door-watching")) {
+      corridorWrap.classList.remove("door-watching");
+    }
   }
   ["mousemove", "mousedown", "keydown", "touchstart", "wheel"].forEach((evt) => {
     window.addEventListener(evt, markUserActive, { passive: true });
   });
+
+  // 陷阱 4：向上逃离时的明显阻滞与向下回拉（仅触发 1 次，不卡死）
+  let pullbackLockUntil = 0;
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (Date.now() < pullbackLockUntil) {
+        e.preventDefault();
+        return;
+      }
+      if (
+        state.escapePullbackTriggered ||
+        state.syncStarted ||
+        state.inGoodnight ||
+        (eulaBackdrop && !eulaBackdrop.hidden)
+      ) {
+        return;
+      }
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = scrollTop / maxScroll;
+
+      // 在页面后半段（56% 以下）连续向上滚试图逃回明亮区
+      if (ratio >= 0.56 && e.deltaY < 0) {
+        const now = Date.now();
+        if (now - state.upwardBurstTs > 1300) {
+          state.upwardBurstPx = 0;
+        }
+        state.upwardBurstTs = now;
+        state.upwardBurstPx += Math.abs(e.deltaY);
+
+        if (state.upwardBurstPx >= 140) {
+          state.escapePullbackTriggered = true;
+          pullbackLockUntil = now + 480;
+          e.preventDefault();
+          body.classList.add("pullback-dim");
+          setRedFavicon();
+          // 明显地向下回拉 260px，仿佛有一只手按住页面把你拽回去
+          window.scrollTo({
+            top: Math.min(maxScroll, scrollTop + 260),
+            behavior: "smooth",
+          });
+          setTimeout(() => body.classList.remove("pullback-dim"), 460);
+        }
+      }
+    },
+    { passive: false }
+  );
+
+  // 陷阱 5：划词阅读感知（在页面后半段选中文字超过 2 秒未复制，AI 客服悄然点破）
+  let selectionTimer = null;
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(selectionTimer);
+    if (
+      state.selectionTrapTriggered ||
+      state.syncStarted ||
+      state.inGoodnight ||
+      (eulaBackdrop && !eulaBackdrop.hidden)
+    ) {
+      return;
+    }
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (scrollTop / maxScroll < 0.44) return;
+
+    const sel = window.getSelection ? window.getSelection().toString().trim() : "";
+    if (sel.length < 4) return;
+
+    selectionTimer = setTimeout(() => {
+      const currentSel = window.getSelection ? window.getSelection().toString().trim() : "";
+      if (currentSel.length < 4 || state.selectionTrapTriggered) return;
+      state.selectionTrapTriggered = true;
+      setRedFavicon();
+      const snippet = currentSel.slice(0, 12);
+      if (chatDrawer && chatDrawer.hidden) {
+        toggleChatDrawer(true);
+      }
+      if (chatAvatar) chatAvatar.classList.add("eerie-eye");
+      if (chatStatus) chatStatus.textContent = "在线 · 正在同步阅读焦点";
+      appendChat(
+        "bot",
+        `你在“${snippet}${currentSel.length > 12 ? "…" : ""}”这句话上停了很久。你开始怀疑了吗？`,
+        "eerie"
+      );
+    }, 2000);
+  });
+
+  const gaslightTitles = Array.from(document.querySelectorAll("[data-gaslight]"));
 
   function checkStillnessTraps() {
     if (state.syncStarted || state.inGoodnight) return;
@@ -438,7 +553,36 @@
 
     const idleSec = (Date.now() - state.lastActivityTs) / 1000;
 
-    // 1. 深夜监控图凝视放大：每静止 3 秒放大 4.5%~5%，最多 3 次
+    // 陷阱 1：走廊尽头门缝余光异变（静止 4 秒缓慢浮现，一动瞬间消失）
+    if (corridorWrap) {
+      const cRect = corridorWrap.getBoundingClientRect();
+      const cInView = cRect.top < window.innerHeight * 0.8 && cRect.bottom > window.innerHeight * 0.2;
+      if (cInView && idleSec >= 1) {
+        state.corridorStillSec += 1;
+        if (state.corridorStillSec >= 4 && !corridorWrap.classList.contains("door-watching")) {
+          corridorWrap.classList.add("door-watching");
+          setRedFavicon();
+        }
+      } else {
+        state.corridorStillSec = 0;
+      }
+    }
+
+    // 陷阱 2：余光文字静默篡改（静止阅读下方超过 4.5 秒，视口上方边缘的正常标题无动画静默替换）
+    if (idleSec >= 4.5) {
+      gaslightTitles.forEach((el) => {
+        if (el.dataset.gaslightDone === "1") return;
+        const r = el.getBoundingClientRect();
+        // 标题刚好处于视口顶部余光区（0 到 34% 高度）
+        if (r.top >= -20 && r.top <= window.innerHeight * 0.34) {
+          el.textContent = el.dataset.gaslight;
+          el.dataset.gaslightDone = "1";
+          setRedFavicon();
+        }
+      });
+    }
+
+    // 深夜监控图凝视放大：每静止 3 秒放大 4.5%~5%，最多 3 次
     if (surveillanceFrame && state.monitorZoomStage < 3) {
       const rect = surveillanceFrame.getBoundingClientRect();
       const inView = rect.top < window.innerHeight * 0.78 && rect.bottom > window.innerHeight * 0.22;
@@ -448,6 +592,7 @@
           state.monitorStillSec = 0;
           state.monitorZoomStage += 1;
           surveillanceFrame.classList.add(`zoom-${state.monitorZoomStage}`);
+          setRedFavicon();
           if (surveillanceEnv) {
             const labels = [
               "",
@@ -463,12 +608,13 @@
       }
     }
 
-    // 2. 页面后半段连续 7 秒无任何操作：右下角 AI 实时客服无声主动滑出
+    // 页面后半段连续 7 秒无任何操作：右下角 AI 实时客服无声主动滑出
     if (!state.idleChatTriggered && idleSec >= 7 && state.maxScrollRatio >= 0.52) {
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       if (scrollTop / maxScroll >= 0.48) {
         state.idleChatTriggered = true;
+        setRedFavicon();
         if (chatDrawer && chatDrawer.hidden) {
           toggleChatDrawer(true);
         }
@@ -583,6 +729,7 @@
 
     if (ratio >= 0.56 || state.isCorrupted || prevVisitCount >= 1) {
       brandDot.classList.add("red-alert");
+      setRedFavicon();
     } else {
       brandDot.classList.remove("red-alert");
     }
