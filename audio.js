@@ -248,7 +248,7 @@ class AuraSoundscape {
   }
 
   /**
-   * 30 秒同步故障演出声场（克制低频电流 + 轻微磁带抖动，无突脸刺耳声）
+   * 雪花屏与信号丢失过场声场（克制的模拟白噪雪花底噪 + 50Hz 电视电流声 + 偶发 0.1s 信号断续，绝不刺耳）
    */
   startGlitchSequence() {
     this.ensureReady();
@@ -257,58 +257,55 @@ class AuraSoundscape {
     this.isPlaying = true;
 
     const now = this.ctx.currentTime;
-    // 压低原滚动声场，保留极微弱闷底噪
     this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(0.14, now, 0.3);
-    this.rainFilter.frequency.setTargetAtTime(280, now, 0.3);
-    this.humGain.gain.setTargetAtTime(0.28, now, 0.3);
+    this.masterGain.gain.setTargetAtTime(0.0001, now, 0.25);
 
     this.glitchGain = this.ctx.createGain();
-    this.glitchGain.gain.value = 0.0001;
+    this.glitchGain.gain.setValueAtTime(0.0001, now);
+    this.glitchGain.gain.linearRampToValueAtTime(0.11, now + 1.4);
     this.glitchGain.connect(this.ctx.destination);
-    this.glitchGain.gain.setTargetAtTime(0.12, now, 0.6);
 
-    // 模拟低沉同步载波（轻微失谐双锯齿经强低通滤波）
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = 340;
-    filter.Q.value = 3.2;
-    filter.connect(this.glitchGain);
+    // 1. 老式电视无信号雪花底噪（经带通滤波，柔和不刺耳）
+    const len = this.ctx.sampleRate * 3;
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * 0.28;
+    }
+    const staticSrc = this.ctx.createBufferSource();
+    staticSrc.buffer = buf;
+    staticSrc.loop = true;
 
-    const oscA = this.ctx.createOscillator();
-    oscA.type = "sawtooth";
-    oscA.frequency.value = 64;
+    const staticFilter = this.ctx.createBiquadFilter();
+    staticFilter.type = "bandpass";
+    staticFilter.frequency.value = 1350;
+    staticFilter.Q.value = 0.65;
 
-    const oscB = this.ctx.createOscillator();
-    oscB.type = "triangle";
-    oscB.frequency.value = 65.8;
+    staticSrc.connect(staticFilter);
+    staticFilter.connect(this.glitchGain);
+    staticSrc.start();
 
-    oscA.connect(filter);
-    oscB.connect(filter);
-    oscA.start();
-    oscB.start();
-    this.glitchNodes.push(oscA, oscB, filter, this.glitchGain);
+    // 2. 极微弱的 50Hz 模拟电流嗡鸣
+    const hum = this.ctx.createOscillator();
+    hum.type = "sine";
+    hum.frequency.value = 50;
+    const humGain = this.ctx.createGain();
+    humGain.gain.value = 0.35;
+    hum.connect(humGain);
+    humGain.connect(this.glitchGain);
+    hum.start();
 
-    // 间歇极轻微的数据脉冲滴答声（模拟信号校准）
+    this.glitchNodes.push(staticSrc, staticFilter, hum, humGain, this.glitchGain);
+
+    // 偶尔极短促的 0.08s 信号断续静音，模拟真实接触不良
     this.glitchTimer = setInterval(() => {
       if (!this.ctx || this.mode !== "glitch") return;
-      const t = this.ctx.currentTime;
-      const ping = this.ctx.createOscillator();
-      const pingGain = this.ctx.createGain();
-      ping.type = "sine";
-      const freqs = [440, 520, 392, 290, 610];
-      ping.frequency.value = freqs[Math.floor(Math.random() * freqs.length)];
-      pingGain.gain.setValueAtTime(0.0001, t);
-      pingGain.gain.linearRampToValueAtTime(0.028, t + 0.015);
-      pingGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-      ping.connect(pingGain);
-      pingGain.connect(this.ctx.destination);
-      ping.start(t);
-      ping.stop(t + 0.16);
-
-      // 轻微抖动滤波器频率
-      filter.frequency.setTargetAtTime(220 + Math.random() * 480, t, 0.15);
-    }, 650);
+      if (Math.random() < 0.35) {
+        const t = this.ctx.currentTime;
+        this.glitchGain.gain.setValueAtTime(0.015, t);
+        this.glitchGain.gain.setValueAtTime(0.11, t + 0.09);
+      }
+    }, 1100);
   }
 
   /**

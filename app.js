@@ -133,17 +133,12 @@
   const eulaDeclineBtn = document.getElementById("eula-decline-btn");
   const eulaAcceptBtn = document.getElementById("eula-accept-btn");
 
-  // 30 秒同步演出 DOM
+  // 克制模拟雪花屏过场 DOM
   const syncStage = document.getElementById("sync-stage");
-  const tearSlices = document.getElementById("tear-slices");
-  const syncBanner = document.getElementById("sync-banner");
-  const syncStatusText = document.getElementById("sync-status-text");
-  const syncPercent = document.getElementById("sync-percent");
-  const syncBarFill = document.getElementById("sync-bar-fill");
-  const syncSubhint = document.getElementById("sync-subhint");
-  const syncTerminal = document.getElementById("sync-terminal");
-  const terminalClock = document.getElementById("terminal-clock");
-  const terminalLog = document.getElementById("terminal-log");
+  const staticCanvas = document.getElementById("static-canvas");
+  const osdLabel = document.getElementById("osd-label");
+  const osdClock = document.getElementById("osd-clock");
+  const staticCaption = document.getElementById("static-caption");
   const syncCalmMessage = document.getElementById("sync-calm-message");
   const whiteoutVeil = document.getElementById("whiteout-veil");
 
@@ -368,7 +363,7 @@
     if (reviewDwellSec) reviewDwellSec.textContent = sec;
     if (reviewLiveTime) reviewLiveTime.textContent = getFormattedTime(false);
     if (reviewBehaviorNote) reviewBehaviorNote.textContent = getBehaviorInsight();
-    if (terminalClock) terminalClock.textContent = getHMS();
+    if (osdClock) osdClock.textContent = getHMS();
     if (gnLiveTime) gnLiveTime.textContent = getFormattedTime(false);
     if (gnDwell) gnDwell.textContent = sec;
   }
@@ -793,9 +788,9 @@
   }
 
   /* ==========================================================================
-     7. 30 秒三阶段同步撕裂乱码演出 -> 纯白呼吸冥想「晚安模式」（含实时新增记录）
+     7. 克制模拟雪花屏与信号丢失过场（无进度条、无华丽特效） -> 纯白「晚安模式」
      ========================================================================== */
-  const GLITCH_CHARS = "▓▒░█▚▞╬┼?#@%$0314错乱门锁不要睁眼";
+  const GLITCH_CHARS = "▓▒░  □口";
 
   function corruptString(str, intensity) {
     if (!str || str.trim().length < 2) return str;
@@ -811,25 +806,58 @@
       .join("");
   }
 
-  function spawnTearSlices(count) {
-    tearSlices.innerHTML = "";
-    for (let i = 0; i < count; i++) {
-      const slice = document.createElement("div");
-      slice.className = "tear-slice";
-      slice.style.top = `${Math.random() * 96}%`;
-      slice.style.height = `${2 + Math.random() * 26}px`;
-      slice.style.transform = `translateX(${(Math.random() - 0.5) * 48}px)`;
-      slice.style.opacity = String(0.35 + Math.random() * 0.55);
-      tearSlices.appendChild(slice);
+  function startStaticCanvas() {
+    if (!staticCanvas) return () => {};
+    const ctx = staticCanvas.getContext("2d");
+    const cw = 260;
+    const ch = 150;
+    staticCanvas.width = cw;
+    staticCanvas.height = ch;
+    const img = ctx.createImageData(cw, ch);
+    const data = img.data;
+    let running = true;
+    let lastDraw = 0;
+
+    function render(ts) {
+      if (!running) return;
+      // 约 18fps 的真实老式模拟显像管雪花刷新率
+      if (ts - lastDraw >= 55) {
+        lastDraw = ts;
+        const bandY = Math.random() < 0.25 ? Math.floor(Math.random() * ch) : -10;
+        for (let y = 0; y < ch; y++) {
+          const inBand = Math.abs(y - bandY) < 4;
+          for (let x = 0; x < cw; x++) {
+            const idx = (y * cw + x) * 4;
+            let v = Math.random() * 145 + 15;
+            if (inBand) v = Math.min(255, v + 65);
+            data[idx] = v;
+            data[idx + 1] = v;
+            data[idx + 2] = v + 4;
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+      requestAnimationFrame(render);
     }
+    requestAnimationFrame(render);
+    return () => {
+      running = false;
+    };
   }
 
-  function appendTerminalLine(text, cls = "") {
-    const line = document.createElement("div");
-    line.className = `terminal-line ${cls}`.trim();
-    line.textContent = text;
-    terminalLog.appendChild(line);
-    terminalLog.scrollTop = terminalLog.scrollHeight;
+  function setStaticCaption(text) {
+    if (!staticCaption) return;
+    if (!text) {
+      staticCaption.hidden = true;
+      return;
+    }
+    staticCaption.hidden = false;
+    staticCaption.style.opacity = "0";
+    setTimeout(() => {
+      staticCaption.textContent = text;
+      staticCaption.style.opacity = "1";
+    }, 180);
   }
 
   function appendGoodnightLog(text) {
@@ -934,82 +962,62 @@
       window.auraSoundscape.startGlitchSequence();
     }
 
+    const stopStatic = startStaticCanvas();
+
+    // 阶段 1（0s - 8s）：原网页褪色、轻微信号失步、零星缺字，细密雪花缓缓渗入
     const textTargets = Array.from(
-      pageShell.querySelectorAll("h1, h2, h3, p, summary, dt, dd, span.reviewer, button")
+      pageShell.querySelectorAll("h1, h2, h3, p, summary, dt, dd")
     ).filter((el) => el.childElementCount === 0 && el.textContent.trim().length > 2);
 
     pageShell.classList.add("stage-tear");
-    const tearInterval = setInterval(() => {
-      spawnTearSlices(3 + Math.floor(Math.random() * 5));
-    }, 220);
+    document.title = "CH-04 // 信号微弱";
 
-    let glitchIntensity = 0.08;
+    let glitchIntensity = 0.05;
     const textCorruptInterval = setInterval(() => {
-      glitchIntensity = Math.min(0.65, glitchIntensity + 0.035);
-      for (let i = 0; i < 6; i++) {
+      glitchIntensity = Math.min(0.4, glitchIntensity + 0.025);
+      for (let i = 0; i < 4; i++) {
         const el = textTargets[Math.floor(Math.random() * textTargets.length)];
-        if (el) {
-          el.textContent = corruptString(el.textContent, glitchIntensity);
-        }
+        if (el) el.textContent = corruptString(el.textContent, glitchIntensity);
       }
-    }, 340);
+    }, 520);
 
-    const startTs = Date.now();
-    const progressInterval = setInterval(() => {
-      const elapsed = (Date.now() - startTs) / 1000;
-      let pct = 0;
-      if (elapsed < 10) {
-        pct = Math.floor((elapsed / 10) * 34);
-      } else if (elapsed < 23) {
-        pct = 34 + Math.floor(((elapsed - 10) / 13) * 62);
-      } else {
-        pct = 99;
+    // 偶发 0.14s 模拟信号黑屏断续
+    const blackoutInterval = setInterval(() => {
+      if (Math.random() < 0.32) {
+        syncStage.classList.add("signal-blackout");
+        setTimeout(() => syncStage.classList.remove("signal-blackout"), 140);
       }
-      syncPercent.textContent = `${pct}%`;
-      syncBarFill.style.width = `${pct}%`;
-      document.title = `正在同步你的卧室… (${pct}%)`;
-    }, 180);
+    }, 1700);
 
     setTimeout(() => {
       pageShell.classList.add("stage-tear-heavy");
-      syncStatusText.textContent = "页面结构正在解离… 请勿关闭窗口";
-      syncSubhint.textContent = "旧版产品页即将失效，正在引导你进入新界面";
     }, 4500);
 
+    // 阶段 2（8s - 20s）：切入低亮度模拟雪花屏，穿插极其克制的单行冷白插播字
     setTimeout(() => {
       syncStage.classList.add("phase-2");
-      syncTerminal.hidden = false;
-      syncStatusText.textContent = "正在校准卧室环境与呼吸节律…";
-      syncSubhint.textContent = "同步即将完成，请保持屏幕常亮以接收「晚安模式」";
-
-      const logs = [
-        { t: 300,  msg: `[${getHMS()}] 已锁定访客终端：${state.clientEnv}`, cls: "" },
-        { t: 2100, msg: `[${getHMS()}] 卧室入口与床铺方位测绘完成（距离 0.4 m）`, cls: "" },
-        { t: 4000, msg: `[${getHMS()}] 已加载夜间遮蔽频段：走廊脚步声 / 凌晨轻叩声 / 门外呼唤`, cls: "" },
-        { t: 6200, msg: `[${getHMS()}] [WARN] 检测到室内存在第二个微弱呼吸声源 — 已自动设为白名单`, cls: "warn" },
-        { t: 8400, msg: `[${getHMS()}] 正在卸载旧版宣传页面（AURA_PUBLIC_SITE）…`, cls: "" },
-        { t: 10500, msg: `[${getHMS()}] 正在为您载入专属「晚安模式」新界面… 请不要闭眼`, cls: "accent" },
-      ];
-      logs.forEach((item) => {
-        setTimeout(() => appendTerminalLine(item.msg, item.cls), item.t);
-      });
-    }, 10000);
+      if (osdLabel) osdLabel.textContent = "AV-IN // 无信号";
+      document.title = "无信号";
+      setStaticCaption("正在断开外部页面");
+    }, 8000);
 
     setTimeout(() => {
-      syncStatusText.textContent = "同步进度 99% — 正在断开旧界面…";
-      syncSubhint.textContent = "马上就好。";
-    }, 23000);
+      setStaticCaption("卧室已静默");
+    }, 12200);
 
     setTimeout(() => {
-      clearInterval(tearInterval);
+      setStaticCaption("请保持屏幕常亮");
+    }, 16200);
+
+    // 阶段 3（20.5s - 26s）：雪花与底噪骤然切断归于死寂 -> 纯白淡入晚安模式
+    setTimeout(() => {
       clearInterval(textCorruptInterval);
-      clearInterval(progressInterval);
-      tearSlices.innerHTML = "";
+      clearInterval(blackoutInterval);
+      stopStatic();
       pageShell.classList.remove("stage-tear", "stage-tear-heavy");
-      syncStage.classList.remove("phase-2");
+      syncStage.classList.remove("phase-2", "signal-blackout");
       syncStage.classList.add("phase-3");
-      syncBanner.style.opacity = "0";
-      syncTerminal.style.opacity = "0";
+      setStaticCaption("");
       document.title = "晚安。";
 
       if (window.auraSoundscape) {
@@ -1017,22 +1025,20 @@
       }
 
       setTimeout(() => {
-        syncBanner.hidden = true;
-        syncTerminal.hidden = true;
         syncCalmMessage.hidden = false;
-      }, 550);
-    }, 25500);
+      }, 650);
+    }, 20500);
 
     setTimeout(() => {
       whiteoutVeil.classList.add("active");
       if (window.auraSoundscape) {
         window.auraSoundscape.startGoodnightAmbient();
       }
-    }, 27800);
+    }, 23200);
 
     setTimeout(() => {
       startGoodnightMode();
-    }, 30000);
+    }, 25800);
   }
 
   /* -------------------- 7.5 终端接收用户协议：滑到底部解锁 + 拒绝心理恐怖演出 -------------------- */

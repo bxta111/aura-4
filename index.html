@@ -878,32 +878,21 @@
     </div>
   </div>
 
-  <!-- ==================== 30 秒三阶段同步撕裂乱码演出层 ==================== -->
+  <!-- ==================== 克制模拟故障过场：雪花屏与信号丢失（无进度条、无华丽特效） ==================== -->
   <div class="sync-stage" id="sync-stage" hidden aria-live="polite">
-    <div class="tear-slices" id="tear-slices" aria-hidden="true"></div>
-
-    <div class="sync-banner" id="sync-banner">
-      <div class="sync-banner-row">
-        <span class="sync-dot"></span>
-        <span class="sync-status-text" id="sync-status-text">正在建立静默连接… 请勿关闭页面</span>
-        <span class="sync-percent" id="sync-percent">0%</span>
-      </div>
-      <div class="sync-bar-track">
-        <div class="sync-bar-fill" id="sync-bar-fill"></div>
-      </div>
-      <p class="sync-subhint" id="sync-subhint">正在为你的卧室准备专属新界面，请保持屏幕常亮</p>
+    <!-- 实时模拟电视雪花噪点画布 -->
+    <canvas class="static-canvas" id="static-canvas" aria-hidden="true"></canvas>
+    <!-- 隐约显像管烧屏残影与扫描线 -->
+    <div class="static-scanlines" aria-hidden="true"></div>
+    <!-- 极简老式 OSD 角标（无进度条） -->
+    <div class="osd-corner" id="osd-corner" aria-hidden="true">
+      <span id="osd-label">CH-04 // 信号微弱</span>
+      <span id="osd-clock">00:00:00</span>
     </div>
-
-    <div class="sync-terminal" id="sync-terminal" hidden>
-      <div class="terminal-head">
-        <span>AURA-OS // SILENT_HANDSHAKE_v4.03</span>
-        <span id="terminal-clock">00:00:00</span>
-      </div>
-      <div class="terminal-log" id="terminal-log"></div>
-    </div>
-
+    <!-- 极简冰冷单行插播字幕 -->
+    <div class="static-caption" id="static-caption" hidden></div>
+    <!-- 骤停黑屏微字 + 纯白淡入幕布 -->
     <div class="sync-calm-message" id="sync-calm-message" hidden>
-      <p>同步完成。</p>
       <p class="calm-sub">晚安。</p>
     </div>
     <div class="whiteout-veil" id="whiteout-veil" aria-hidden="true"></div>
