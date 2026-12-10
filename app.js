@@ -59,12 +59,23 @@
     eulaUnlocked: false,
     eulaRefusalCount: 0,
     currentFinish: "ceramic",
+    isLateNight: false,
   };
+
+  function checkIsLateNight() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("night") === "1") return true;
+    const h = new Date().getHours();
+    return h >= 23 || h < 5;
+  }
+
+  state.isLateNight = checkIsLateNight();
 
   // DOM 引用
   const root = document.documentElement;
   const body = document.body;
   const pageShell = document.getElementById("page-shell");
+  const promoBar = document.getElementById("promo-bar");
   const brandDot = document.getElementById("brand-dot");
   const audioToggle = document.getElementById("audio-toggle");
   const audioLabel = document.getElementById("audio-label");
@@ -183,7 +194,27 @@
     return `${hrs} 小时`;
   }
 
-  /* -------------------- 0. 跨次访问记忆（关掉重开它会认出你） -------------------- */
+  /* -------------------- 0. 现实深夜时间联动 & 跨次访问记忆 -------------------- */
+  function updateLateNightUI() {
+    if (!state.isLateNight) return;
+    body.classList.add("late-night");
+    brandDot.classList.add("red-alert");
+    const now = new Date();
+    const h = now.getHours();
+    const hm = getFormattedTime(false);
+    if (promoBar) {
+      const msg =
+        h >= 2 && h < 5
+          ? `现在已经是凌晨 ${hm}。这个时候，卧室里不该还有屏幕亮着。`
+          : `现在已经是深夜 ${hm}，请尽快关闭房间主灯并躺下。`;
+      promoBar.innerHTML = `<span>${msg}</span>`;
+    }
+    if (prevVisitCount === 0 && !state.isCorrupted && heroEyebrow) {
+      heroEyebrow.textContent = "深夜模式 · 正在适配你的卧室环境";
+    }
+  }
+  updateLateNightUI();
+
   if (prevVisitCount >= 1) {
     brandDot.classList.add("red-alert");
     const awayText = prevLeaveTs ? `距离你上次离开已经过了 ${formatElapsedSince(prevLeaveTs)}` : `这是你第 ${memory.visitCount} 次打开这里`;
@@ -367,6 +398,7 @@
     if (osdClock) osdClock.textContent = getHMS();
     if (gnLiveTime) gnLiveTime.textContent = getFormattedTime(false);
     if (gnDwell) gnDwell.textContent = sec;
+    if (state.isLateNight) updateLateNightUI();
   }
   updateLiveTelemetry();
   setInterval(updateLiveTelemetry, 1000);
@@ -572,10 +604,10 @@
 
     if (willOpen && !state.chatInitialized) {
       state.chatInitialized = true;
-      appendChat(
-        "bot",
-        "您好，我是 AURA 智能客服。关于 AURA 4 的产品功能、售价、发货物流或退换货政策，您可以直接打字向我咨询。"
-      );
+      const welcome = state.isLateNight
+        ? `您好，现在已经是 ${getFormattedTime(false)}，人工客服已休息，但我一直醒着。关于产品或今晚的睡眠，您可以随时打字向我咨询。`
+        : "您好，我是 AURA 智能客服。关于 AURA 4 的产品功能、售价、发货物流或退换货政策，您可以直接打字向我咨询。";
+      appendChat("bot", welcome);
     }
     if (willOpen && chatInput) {
       setTimeout(() => chatInput.focus(), 120);

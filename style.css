@@ -41,6 +41,29 @@ body {
   transition: background-color 0.8s ease, color 0.8s ease;
 }
 
+/* 现实深夜时间联动（23:00 - 05:00）：全站光影微沉降，像熄了灯的卧室 */
+body.late-night .promo-bar {
+  background: #0d0e10;
+  color: rgba(215, 200, 200, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+body.late-night .hero {
+  background: linear-gradient(180deg, #f0f1ef 0%, #e5e7e4 100%);
+}
+
+body.late-night .hero-media img {
+  filter: brightness(0.84) contrast(1.06) saturate(0.85);
+}
+
+body.late-night .hero-media.finish-slate img {
+  filter: brightness(0.68) contrast(1.14) saturate(0.24) hue-rotate(190deg);
+}
+
+body.late-night .craft-section {
+  background: #eff0ee;
+}
+
 body.is-corrupted .page-shell {
   filter: saturate(0.84) contrast(1.03);
 }
