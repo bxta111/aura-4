@@ -458,8 +458,61 @@
     window.addEventListener(evt, markUserActive, { passive: true });
   });
 
-  // 陷阱 4：向上逃离时的明显阻滞与向下回拉（仅触发 1 次，不卡死）
+  // 陷阱 4：向上逃离时的明显顿停与向下强行回拉半屏（支持滚轮 + 触屏，仅触发 1 次）
   let pullbackLockUntil = 0;
+
+  function triggerEscapePullback() {
+    if (state.escapePullbackTriggered) return;
+    state.escapePullbackTriggered = true;
+    const now = Date.now();
+    pullbackLockUntil = now + 850;
+
+    const startY = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const targetY = Math.min(maxScroll, startY + 420);
+
+    body.classList.add("pullback-dim");
+    setRedFavicon();
+
+    // 先死死顿停 120ms（仿佛被按住），再在 480ms 内强行把画面向下拖回 420px
+    setTimeout(() => {
+      const animStart = performance.now();
+      const duration = 480;
+      const htmlEl = document.documentElement;
+      const prevScrollBehavior = htmlEl.style.scrollBehavior;
+      htmlEl.style.scrollBehavior = "auto";
+
+      function step(ts) {
+        const p = Math.min(1, (ts - animStart) / duration);
+        // 先快后稳的拖拽曲线，体感极其清晰
+        const eased = 1 - Math.pow(1 - p, 3);
+        window.scrollTo(0, Math.round(startY + (targetY - startY) * eased));
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          htmlEl.style.scrollBehavior = prevScrollBehavior;
+          setTimeout(() => body.classList.remove("pullback-dim"), 220);
+        }
+      }
+      requestAnimationFrame(step);
+    }, 120);
+  }
+
+  function canTriggerPullback() {
+    if (
+      state.escapePullbackTriggered ||
+      state.syncStarted ||
+      state.inGoodnight ||
+      (eulaBackdrop && !eulaBackdrop.hidden) ||
+      (modalBackdrop && !modalBackdrop.hidden)
+    ) {
+      return false;
+    }
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    return scrollTop / maxScroll >= 0.5;
+  }
+
   window.addEventListener(
     "wheel",
     (e) => {
@@ -467,40 +520,44 @@
         e.preventDefault();
         return;
       }
-      if (
-        state.escapePullbackTriggered ||
-        state.syncStarted ||
-        state.inGoodnight ||
-        (eulaBackdrop && !eulaBackdrop.hidden)
-      ) {
+      if (!canTriggerPullback() || e.deltaY >= 0) return;
+
+      const now = Date.now();
+      if (now - state.upwardBurstTs > 1500) {
+        state.upwardBurstPx = 0;
+      }
+      state.upwardBurstTs = now;
+      state.upwardBurstPx += Math.abs(e.deltaY);
+
+      if (state.upwardBurstPx >= 70) {
+        e.preventDefault();
+        triggerEscapePullback();
+      }
+    },
+    { passive: false }
+  );
+
+  // 同步支持手机触屏向上逃离（手指往下滑试图回到页面上方）
+  let touchStartY = 0;
+  window.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "touchmove",
+    (e) => {
+      if (Date.now() < pullbackLockUntil) {
+        e.preventDefault();
         return;
       }
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = scrollTop / maxScroll;
-
-      // 在页面后半段（56% 以下）连续向上滚试图逃回明亮区
-      if (ratio >= 0.56 && e.deltaY < 0) {
-        const now = Date.now();
-        if (now - state.upwardBurstTs > 1300) {
-          state.upwardBurstPx = 0;
-        }
-        state.upwardBurstTs = now;
-        state.upwardBurstPx += Math.abs(e.deltaY);
-
-        if (state.upwardBurstPx >= 140) {
-          state.escapePullbackTriggered = true;
-          pullbackLockUntil = now + 480;
-          e.preventDefault();
-          body.classList.add("pullback-dim");
-          setRedFavicon();
-          // 明显地向下回拉 260px，仿佛有一只手按住页面把你拽回去
-          window.scrollTo({
-            top: Math.min(maxScroll, scrollTop + 260),
-            behavior: "smooth",
-          });
-          setTimeout(() => body.classList.remove("pullback-dim"), 460);
-        }
+      if (!canTriggerPullback() || !e.touches || !e.touches[0]) return;
+      const deltaDown = e.touches[0].clientY - touchStartY;
+      if (deltaDown >= 55) {
+        e.preventDefault();
+        triggerEscapePullback();
       }
     },
     { passive: false }
