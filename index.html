@@ -867,31 +867,9 @@
             <button type="button" class="btn-eula-decline" id="eula-decline-btn">
               <span class="decline-orig">不同意</span>
             </button>
-            <!-- 逼真液态鲜血封死覆盖层（含垂落血滴，彻底遮住按钮且不可点击） -->
+            <!-- 写实暗红凝血与垂落血滴透明图（彻底抹死按钮且不可点击） -->
             <div class="blood-seal" id="blood-seal" aria-hidden="true">
-              <svg class="blood-svg" viewBox="0 0 260 110" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#b91c1c"/>
-                    <stop offset="42%" stop-color="#880f12"/>
-                    <stop offset="100%" stop-color="#450507"/>
-                  </linearGradient>
-                </defs>
-                <!-- 覆盖按钮本体的不规则鲜血斑块 + 5 条长短不一的垂落血滴 -->
-                <path fill="url(#bloodGrad)" d="
-                  M 6,16 C 24,2 72,4 118,8 C 166,2 222,0 252,14
-                  C 262,22 260,44 250,52
-                  C 244,57 242,76 238,76 C 234,76 233,57 224,55
-                  C 210,52 204,96 198,96 C 192,96 191,56 176,55
-                  C 158,54 152,69 146,69 C 140,69 138,54 122,55
-                  C 104,56 99,106 92,106 C 85,106 84,56 66,55
-                  C 50,54 45,82 39,82 C 33,82 32,56 16,52
-                  C 2,46 0,24 6,16 Z" />
-                <!-- 湿润暗红高光反光 -->
-                <ellipse cx="64" cy="20" rx="28" ry="4" fill="#ef4444" opacity="0.32"/>
-                <ellipse cx="186" cy="18" rx="34" ry="3.5" fill="#f87171" opacity="0.25"/>
-              </svg>
-              <span class="blood-seal-text">不同意</span>
+              <img src="images/blood-seal.png" alt="" class="blood-img" />
             </div>
           </div>
           <button type="button" class="btn-eula-accept" id="eula-accept-btn">同意并接收</button>
