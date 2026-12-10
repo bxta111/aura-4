@@ -64,12 +64,31 @@
 
   function checkIsLateNight() {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("night") === "1") return true;
+    if (params.get("night") === "1" || window.location.hash === "#night") return true;
     const h = new Date().getHours();
     return h >= 23 || h < 5;
   }
 
   state.isLateNight = checkIsLateNight();
+
+  // 隐藏测试快捷键 Shift + N：随时一键预览/退出深夜模式
+  document.addEventListener("keydown", (e) => {
+    if (e.shiftKey && (e.key === "N" || e.key === "n") && document.activeElement?.tagName !== "INPUT") {
+      state.isLateNight = !state.isLateNight;
+      if (state.isLateNight) {
+        updateLateNightUI();
+      } else {
+        body.classList.remove("late-night");
+        if (promoBar) {
+          promoBar.innerHTML =
+            "<span>2026 冬季礼遇：官方直售 AURA 4 享 12 期免息分期，顺丰次日达并附赠 30 天居家试睡服务。</span>";
+        }
+        if (prevVisitCount === 0 && !state.isCorrupted && heroEyebrow) {
+          heroEyebrow.textContent = "全新第四代 · 非接触式毫米波睡眠与声学伴侣";
+        }
+      }
+    }
+  });
 
   // DOM 引用
   const root = document.documentElement;
