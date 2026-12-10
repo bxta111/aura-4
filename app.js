@@ -136,6 +136,7 @@
   // 克制模拟雪花屏过场 DOM
   const syncStage = document.getElementById("sync-stage");
   const staticCanvas = document.getElementById("static-canvas");
+  const faultBlocksLayer = document.getElementById("fault-blocks-layer");
   const osdLabel = document.getElementById("osd-label");
   const osdClock = document.getElementById("osd-clock");
   const staticCaption = document.getElementById("static-caption");
@@ -964,7 +965,87 @@
 
     const stopStatic = startStaticCanvas();
 
-    // 阶段 1（0s - 4s）：原网页克制褪色、轻微行漂移与零星缺字
+    // 固定位置的“坏块 / 黑块”清单（随时间陆续死锁固定在屏幕上，不乱跑）
+    const FIXED_DEAD_BLOCKS = [
+      { left: "11%", top: "18%", width: "16%", height: "9%",  at: 900 },
+      { left: "68%", top: "32%", width: "19%", height: "13%", at: 2400 },
+      { left: "26%", top: "64%", width: "22%", height: "11%", at: 4300 },
+      { left: "74%", top: "71%", width: "14%", height: "8%",  at: 6100 },
+      { left: "8%",  top: "46%", width: "13%", height: "15%", at: 7800 },
+      { left: "48%", top: "14%", width: "17%", height: "7%",  at: 8700 },
+    ];
+    const faultTimers = [];
+
+    FIXED_DEAD_BLOCKS.forEach((b) => {
+      const tid = setTimeout(() => {
+        if (!faultBlocksLayer) return;
+        const el = document.createElement("div");
+        el.className = "dead-block";
+        el.style.left = b.left;
+        el.style.top = b.top;
+        el.style.width = b.width;
+        el.style.height = b.height;
+        faultBlocksLayer.appendChild(el);
+      }, b.at);
+      faultTimers.push(tid);
+    });
+
+    // 非规律随机故障调度器：随机间隔触发单次微跳帧、彩色解码错色条或短促黑闪
+    let randomFaultActive = true;
+    const chromaClasses = ["c-cyan", "c-red", "c-split"];
+
+    function spawnChromaGlitch() {
+      if (!faultBlocksLayer) return;
+      const count = 1 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < count; i++) {
+        const bar = document.createElement("div");
+        const cls = chromaClasses[Math.floor(Math.random() * chromaClasses.length)];
+        bar.className = `chroma-artifact ${cls}`;
+        bar.style.top = `${Math.random() * 94}%`;
+        bar.style.left = `${Math.random() * 25}%`;
+        bar.style.width = `${35 + Math.random() * 65}%`;
+        bar.style.height = `${2 + Math.random() * 14}px`;
+        faultBlocksLayer.appendChild(bar);
+        setTimeout(() => bar.remove(), 90 + Math.random() * 190);
+      }
+    }
+
+    function scheduleRandomFault() {
+      if (!randomFaultActive) return;
+      const delay = 240 + Math.random() * 780;
+      const tid = setTimeout(() => {
+        if (!randomFaultActive) return;
+        const roll = Math.random();
+        if (roll < 0.42) {
+          // 随机彩色解码故障条 + 极短暂色差闪切
+          spawnChromaGlitch();
+          if (pageShell) {
+            pageShell.classList.add("chroma-snap");
+            setTimeout(() => pageShell.classList.remove("chroma-snap"), 120 + Math.random() * 140);
+          }
+        } else if (roll < 0.78) {
+          // 非规律微幅错位跳帧（单次瞬跳后归位，不再机械循环左右晃）
+          if (pageShell) {
+            const dx = (Math.random() - 0.5) * 14;
+            const dy = (Math.random() - 0.5) * 8;
+            pageShell.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+            setTimeout(() => {
+              if (pageShell) pageShell.style.transform = "";
+            }, 85 + Math.random() * 120);
+          }
+          if (Math.random() < 0.5) spawnChromaGlitch();
+        } else {
+          // 偶发 0.11s 信号黑屏断续
+          syncStage.classList.add("signal-blackout");
+          setTimeout(() => syncStage.classList.remove("signal-blackout"), 110);
+        }
+        scheduleRandomFault();
+      }, delay);
+      faultTimers.push(tid);
+    }
+    scheduleRandomFault();
+
+    // 阶段 1（0s - 4s）：原网页克制褪色与零星缺字
     const textTargets = Array.from(
       pageShell.querySelectorAll("h1, h2, h3, p, summary, dt, dd")
     ).filter((el) => el.childElementCount === 0 && el.textContent.trim().length > 2);
@@ -981,19 +1062,11 @@
       }
     }, 420);
 
-    // 偶发 0.12s 模拟信号黑屏断续
-    const blackoutInterval = setInterval(() => {
-      if (Math.random() < 0.28) {
-        syncStage.classList.add("signal-blackout");
-        setTimeout(() => syncStage.classList.remove("signal-blackout"), 120);
-      }
-    }, 1500);
-
     setTimeout(() => {
       pageShell.classList.add("stage-tear-heavy");
     }, 2200);
 
-    // 阶段 2（4s - 10s）：暗沉细颗粒微弱底噪接管，穿插极简单行白字
+    // 阶段 2（4s - 10s）：暗沉细颗粒微弱底噪接管，固定黑块持续累积 + 偶发彩色解码条
     setTimeout(() => {
       syncStage.classList.add("phase-2");
       if (osdLabel) osdLabel.textContent = "AV-IN // 无信号";
@@ -1009,12 +1082,17 @@
       setStaticCaption("请保持屏幕常亮");
     }, 8200);
 
-    // 阶段 3（10s - 12.6s）：骤然切断归于死寂 -> 纯白淡入晚安模式
+    // 阶段 3（10s - 12.6s）：骤然切断一切故障归于死寂 -> 纯白淡入晚安模式
     setTimeout(() => {
+      randomFaultActive = false;
+      faultTimers.forEach((t) => clearTimeout(t));
       clearInterval(textCorruptInterval);
-      clearInterval(blackoutInterval);
       stopStatic();
-      pageShell.classList.remove("stage-tear", "stage-tear-heavy");
+      if (faultBlocksLayer) faultBlocksLayer.innerHTML = "";
+      if (pageShell) {
+        pageShell.style.transform = "";
+        pageShell.classList.remove("stage-tear", "stage-tear-heavy", "chroma-snap");
+      }
       syncStage.classList.remove("phase-2", "signal-blackout");
       syncStage.classList.add("phase-3");
       setStaticCaption("");

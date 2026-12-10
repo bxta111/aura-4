@@ -880,8 +880,10 @@
 
   <!-- ==================== 克制模拟故障过场：雪花屏与信号丢失（无进度条、无华丽特效） ==================== -->
   <div class="sync-stage" id="sync-stage" hidden aria-live="polite">
-    <!-- 实时模拟电视雪花噪点画布 -->
+    <!-- 实时模拟底噪画布 -->
     <canvas class="static-canvas" id="static-canvas" aria-hidden="true"></canvas>
+    <!-- 固定位置坏块（黑块）与随机彩色解码故障条容器 -->
+    <div class="fault-blocks-layer" id="fault-blocks-layer" aria-hidden="true"></div>
     <!-- 隐约显像管烧屏残影与扫描线 -->
     <div class="static-scanlines" aria-hidden="true"></div>
     <!-- 极简老式 OSD 角标（无进度条） -->
